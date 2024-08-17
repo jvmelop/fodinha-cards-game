@@ -76,15 +76,21 @@ io.on('connection', (socket) => {
 
   // Event handler for creating a game room
   socket.on("createGameRoom", () => {
-    const gameID = crypto.randomBytes(3).toString('hex');
-    const gameState = createGameState(gameID);
+    try {
 
-    gameState.players[socket.id] = createPlayerState(socket.id);
-    socketToGameMap[socket.id] = gameID;
-    games[gameID] = gameState;
-    socket.join(gameID);
+      const gameID = crypto.randomBytes(3).toString('hex');
+      const gameState = createGameState(gameID);
 
-    socket.emit("createRoomResponse", { gameID: gameID, success: true });
+      gameState.players[socket.id] = createPlayerState(socket.id);
+      socketToGameMap[socket.id] = gameID;
+      games[gameID] = gameState;
+      socket.join(gameID);
+
+      socket.emit("createRoomResponse", { gameID: gameID, success: true });
+    } catch (error) {
+      socket.emit("createRoomResponse", { error, success: false });
+
+    }
   });
 
   // Event handler for joining a game room
@@ -93,7 +99,7 @@ io.on('connection', (socket) => {
     const gameState = games[gameID];
 
     if (!gameID || !gameState) {
-      socket.emit("joinRoomResponse", { error: "Game does not exist." });
+      socket.emit("joinRoomResponse", { success: false, error: new Error("Game does not exist.") });
       return;
     }
 
