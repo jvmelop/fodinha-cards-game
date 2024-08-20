@@ -55,6 +55,8 @@
     ]
   },
   "devDependencies": {
-    "@types/dompurify": "^3.0.5"
+    "@rocketseat/eslint-config": "^2.2.2",
+    "@types/dompurify": "^3.0.5",
+    "eslint": "^8.57.0"
   }
 }

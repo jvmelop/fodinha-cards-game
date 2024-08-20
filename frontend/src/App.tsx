@@ -1,10 +1,10 @@
-import "./assets/App.css";
-import React from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import './assets/App.css'
+import React from 'react'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
-import CreateGameForm from "./components/CreateGameForm";
-import CardGameBoard from "./components/CardGameBoard";
-import WaitingPage from "./components/WaitingPage";
+import CreateGameForm from './components/CreateGameForm'
+import CardGameBoard from './components/CardGameBoard'
+import WaitingPage from './components/WaitingPage'
 
 function App() {
   return (
@@ -18,7 +18,7 @@ function App() {
         </Routes>
       </BrowserRouter>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App

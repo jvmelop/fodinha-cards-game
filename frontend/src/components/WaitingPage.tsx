@@ -1,50 +1,46 @@
-import React, { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { CopyToClipboard } from "react-copy-to-clipboard";
-import { Container } from "react-bootstrap";
+import React, { useState, useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
+import { CopyToClipboard } from 'react-copy-to-clipboard'
+import { Container } from 'react-bootstrap'
 
-import "../assets/WaitingPage.scss";
+import '../assets/WaitingPage.scss'
 
-import socket from "../socket";
+import socket from '../socket'
 
 const WaitingPage = () => {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
-  const { roomID } = useParams();
-  const [showCopyMessage, setShowCopyMessage] = useState(false);
+  const { roomID } = useParams()
+  const [showCopyMessage, setShowCopyMessage] = useState(false)
 
-  const location = useLocation();
-  const timeoutRef = useRef(null);
-  const name = location.state;
+  const location = useLocation()
+  const timeoutRef = useRef(null)
+  const name = location.state
 
   useEffect(() => {
-    socket.emit("onPlayerReady", { name: name });
-    socket.on("startGameSession", () => {
-      navigate(`/game/${roomID}`);
-    });
+    socket.emit('onPlayerReady', { name })
+    socket.on('startGameSession', () => {
+      navigate(`/game/${roomID}`)
+    })
 
     return () => {
-      socket.off("startGameSession");
-    };
-  });
+      socket.off('startGameSession')
+    }
+  })
 
   const handleCopy = () => {
     if (timeoutRef.current !== null) {
-      clearTimeout(timeoutRef.current);
+      clearTimeout(timeoutRef.current)
     }
-    setShowCopyMessage(true);
+    setShowCopyMessage(true)
     setTimeout(() => {
-      setShowCopyMessage(false);
-    }, 2500);
-  };
+      setShowCopyMessage(false)
+    }, 2500)
+  }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 1 }}
-    >
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }}>
       <Container className="waiting-page-container vh-100 vw-100 d-flex align-items-center justify-content-center">
         <h2 className="mt-md-3 ms-2 me-2 mb-2">WAITING FOR OTHER PLAYER...</h2>
         <div className="flickity-container mt-2 mt-md-4 mb-2 mb-md-4">
@@ -68,18 +64,11 @@ const WaitingPage = () => {
             </button>
           </CopyToClipboard>
         </div>
-        <p className="mt-4 mt-md-3 ms-2 me-2">
-          Share the above code with your friends so they can join your game!
-        </p>
-        {showCopyMessage && (
-          <div className="notification-alert notification-alert--success">
-            {" "}
-            Game Code copied!
-          </div>
-        )}
+        <p className="mt-4 mt-md-3 ms-2 me-2">Share the above code with your friends so they can join your game!</p>
+        {showCopyMessage && <div className="notification-alert notification-alert--success"> Game Code copied!</div>}
       </Container>
     </motion.div>
-  );
-};
+  )
+}
 
-export default WaitingPage;
+export default WaitingPage

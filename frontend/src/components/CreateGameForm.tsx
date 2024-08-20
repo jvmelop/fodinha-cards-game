@@ -1,51 +1,51 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Container, Form, Button } from "react-bootstrap";
+import React, { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { Container, Form, Button } from 'react-bootstrap'
 
-import HowToPlay from "./subcomponent/HowToPlay";
-import socket from "../socket";
+import HowToPlay from './subcomponent/HowToPlay'
+import socket from '../socket'
 
-import "../assets/CreateGameForm.css";
+import '../assets/CreateGameForm.css'
 
 const CreateGameForm = () => {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
-  const [name, setName] = useState("");
-  const [gameID, setGameID] = useState("");
-  const [showErrorMessage, setShowErrorMessage] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [name, setName] = useState('')
+  const [gameID, setGameID] = useState('')
+  const [showErrorMessage, setShowErrorMessage] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
 
   // Handle receiving the response for create room and join room
   useEffect(() => {
-    socket.on("createRoomResponse", (response) => {
+    socket.on('createRoomResponse', (response) => {
       if (response.success) {
-        const roomID = response.gameID;
-        navigate(`/waiting/${roomID}`, { state: name });
+        const roomID = response.gameID
+        navigate(`/waiting/${roomID}`, { state: name })
       } else {
-        console.error(response.error);
+        console.error(response.error)
       }
-    });
+    })
 
-    socket.on("joinRoomResponse", (response) => {
+    socket.on('joinRoomResponse', (response) => {
       if (response.success) {
-        const roomID = response.gameID;
-        navigate(`/waiting/${roomID}`, { state: name });
+        const roomID = response.gameID
+        navigate(`/waiting/${roomID}`, { state: name })
       } else {
-        setErrorMessage("Game room does not exist.");
-        setShowErrorMessage(true);
+        setErrorMessage('Game room does not exist.')
+        setShowErrorMessage(true)
         setTimeout(() => {
-          setShowErrorMessage(false);
-        }, 2500);
-        console.error(response.error);
+          setShowErrorMessage(false)
+        }, 2500)
+        console.error(response.error)
       }
-    });
+    })
 
     return () => {
-      socket.off("createRoomResponse");
-      socket.off("joinRoomResponse");
-    };
-  });
+      socket.off('createRoomResponse')
+      socket.off('joinRoomResponse')
+    }
+  })
 
   const GameTitle = () => {
     return (
@@ -53,83 +53,69 @@ const CreateGameForm = () => {
         className="create-game-form-title"
         initial={{ scale: 0 }}
         animate={{ rotate: 360, scale: 1 }}
-        transition={{ type: "spring", stiffness: 200, damping: 17 }}
+        transition={{ type: 'spring', stiffness: 200, damping: 17 }}
       >
         FODINHA!
       </motion.div>
-    );
-  };
+    )
+  }
 
   // Handle the response for creating a room
-  const handleSubmit: React.FormEventHandler<HTMLFormElement> = async (
-    event
-  ) => {
-    event.preventDefault();
-    if (name.trim() === "") {
-      setErrorMessage("Please enter a valid name.");
-      setShowErrorMessage(true);
+  const handleSubmit: React.FormEventHandler<HTMLFormElement> = async (event) => {
+    event.preventDefault()
+    if (name.trim() === '') {
+      setErrorMessage('Please enter a valid name.')
+      setShowErrorMessage(true)
       setTimeout(() => {
-        setShowErrorMessage(false);
-      }, 2500);
-      return;
+        setShowErrorMessage(false)
+      }, 2500)
+      return
     }
 
-    socket.emit("createGameRoom", (response: ICreateGameRoom) => {
+    socket.emit('createGameRoom', (response: ICreateGameRoom) => {
       if (response.success) {
-        const roomID = response.gameID;
-        navigate(`/waiting/${roomID}`, { state: name });
+        const roomID = response.gameID
+        navigate(`/waiting/${roomID}`, { state: name })
       } else {
-        setErrorMessage("Failed to create a game room.");
-        console.error(response.error);
+        setErrorMessage('Failed to create a game room.')
+        console.error(response.error)
       }
-    });
-  };
+    })
+  }
 
   // Handle the response for joining a room
-  const handleGameCode: React.FormEventHandler<HTMLFormElement> = async (
-    event
-  ) => {
-    event.preventDefault();
-    if (name.trim() === "" && gameID.trim() === "") {
-      setErrorMessage("Please enter a valid name/game code.");
-      setShowErrorMessage(true);
+  const handleGameCode: React.FormEventHandler<HTMLFormElement> = async (event) => {
+    event.preventDefault()
+    if (name.trim() === '' && gameID.trim() === '') {
+      setErrorMessage('Please enter a valid name/game code.')
+      setShowErrorMessage(true)
       setTimeout(() => {
-        setShowErrorMessage(false);
-      }, 2500);
-      return;
+        setShowErrorMessage(false)
+      }, 2500)
+      return
     }
 
-    socket.emit(
-      "joinGameRoom",
-      { gameID: gameID },
-      (response: IJoinGameRoom) => {
-        if (response.success) {
-          navigate(`/waiting/${gameID}`, { state: name });
-        } else {
-          setErrorMessage(response.error.message);
-          setShowErrorMessage(true);
-          setTimeout(() => {
-            setShowErrorMessage(false);
-          }, 2500);
-          console.error(response.error);
-        }
+    socket.emit('joinGameRoom', { gameID }, (response: IJoinGameRoom) => {
+      if (response.success) {
+        navigate(`/waiting/${gameID}`, { state: name })
+      } else {
+        setErrorMessage(response.error.message)
+        setShowErrorMessage(true)
+        setTimeout(() => {
+          setShowErrorMessage(false)
+        }, 2500)
+        console.error(response.error)
       }
-    );
-  };
+    })
+  }
 
   return (
     <Container className="create-game-form-container vh-100 d-flex align-items-center justify-content-center">
       <GameTitle />
-      <motion.div
-        initial={{ opacity: 0, scale: 1 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-      >
-        <Form onSubmit={handleSubmit} style={{ maxWidth: "200px" }}>
+      <motion.div initial={{ opacity: 0, scale: 1 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
+        <Form onSubmit={handleSubmit} style={{ maxWidth: '200px' }}>
           <Form.Group className="mb-2 text-left">
-            <Form.Label className="create-game-form-label float-start">
-              Player Name:
-            </Form.Label>
+            <Form.Label className="create-game-form-label float-start">Player Name:</Form.Label>
             <Form.Control
               type="text"
               value={name}
@@ -139,18 +125,13 @@ const CreateGameForm = () => {
               placeholder="e.g., John"
             />
           </Form.Group>
-          <Button
-            className="mb-3 mb-sm-6 create-game-form-button"
-            type="submit"
-          >
+          <Button className="mb-3 mb-sm-6 create-game-form-button" type="submit">
             CREATE GAME
           </Button>
         </Form>
-        <Form onSubmit={handleGameCode} style={{ maxWidth: "200px" }}>
+        <Form onSubmit={handleGameCode} style={{ maxWidth: '200px' }}>
           <Form.Group className="mb-2 mb-sm-5 text-left">
-            <Form.Label className="create-game-form-label float-start">
-              Game Code:
-            </Form.Label>
+            <Form.Label className="create-game-form-label float-start">Game Code:</Form.Label>
             <Form.Control
               type="text"
               value={gameID}
@@ -165,16 +146,12 @@ const CreateGameForm = () => {
           </Button>
         </Form>
         <HowToPlay></HowToPlay>
-        {showErrorMessage && (
-          <div className="notification-alert notification-alert--error">
-            {errorMessage}
-          </div>
-        )}
+        {showErrorMessage && <div className="notification-alert notification-alert--error">{errorMessage}</div>}
       </motion.div>
     </Container>
-  );
-};
+  )
+}
 
-export default CreateGameForm;
+export default CreateGameForm
 
 //

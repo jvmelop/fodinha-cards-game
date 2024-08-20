@@ -1,37 +1,37 @@
-import React, { useState } from "react";
-import { Form, Button, Accordion, Image } from "react-bootstrap";
+import React, { useState } from 'react'
+import { Form, Button, Accordion, Image } from 'react-bootstrap'
 
-import DOMPurify from "dompurify";
-import "../../assets/CreateGameForm.css";
+import DOMPurify from 'dompurify'
+import '../../assets/CreateGameForm.css'
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from 'framer-motion'
 
 const HowToPlay = () => {
-  const [showMenu, setShowMenu] = useState(false);
+  const [showMenu, setShowMenu] = useState(false)
 
   const toggleMenu = () => {
-    setShowMenu(!showMenu);
-  };
+    setShowMenu(!showMenu)
+  }
 
   const accordionItems: Array<{
-    title: string;
-    content: string;
-    image?: string;
+    title: string
+    content: string
+    image?: string
   }> = [
     {
-      title: "INTRODUCTION",
+      title: 'INTRODUCTION',
       content: ``,
     },
     {
-      title: "PLAYERS AND CARDS",
+      title: 'PLAYERS AND CARDS',
       content: ``,
     },
     {
-      title: "TACTICS",
+      title: 'TACTICS',
       content: ``,
     },
     {
-      title: "ACKNOWLEDGEMENTS & CREDITS",
+      title: 'ACKNOWLEDGEMENTS & CREDITS',
       content: `Below are some of the technologies/resources/inspirations used to build the project. Thanks go to the following:<br><br>
       - <b>freepd</b>: Free-public domain music used. (The music can be found at: https://freepd.com/misc.php)<br>
       - <b>Node.js</b>: An open-source JavaScript runtime environment.<br>
@@ -41,7 +41,7 @@ const HowToPlay = () => {
       - <b>Deck of Cards API</b>: An API that provides a deck of cards objects.<br>
       - <b>font-awesome</b>: An icon library toolkit for CSS.<br>`,
     },
-  ];
+  ]
 
   return (
     <div>
@@ -57,10 +57,10 @@ const HowToPlay = () => {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             exit={{ scale: 0, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 200, damping: 17 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 17 }}
           >
             <div className="close" onClick={toggleMenu}></div>
-            <div className="h3 mt-4 mb-4" style={{ color: "white" }}>
+            <div className="h3 mt-4 mb-4" style={{ color: 'white' }}>
               HOW TO PLAY
             </div>
             <Accordion defaultActiveKey="0">
@@ -72,9 +72,9 @@ const HowToPlay = () => {
                       <Image
                         className="float-start mr-5"
                         style={{
-                          maxWidth: "400px",
-                          marginRight: "18px",
-                          border: "2px solid black",
+                          maxWidth: '400px',
+                          marginRight: '18px',
+                          border: '2px solid black',
                         }}
                         src={item.image}
                       ></Image>
@@ -93,7 +93,7 @@ const HowToPlay = () => {
         )}
       </AnimatePresence>
     </div>
-  );
-};
+  )
+}
 
-export default HowToPlay;
+export default HowToPlay
