@@ -11,15 +11,32 @@ Website: ...
 
 ## Table of Contents
 - [Demo](#demo)
-- [Overview](#overview)
+- [How To Play](#overview)
 - [Installation](#installation)
 - [Technologies Used](#technologies-used)
 - [Acknowledgements](#acknowledgements)
 - [Areas of Improvement](#areas-for-improvement)
 
-## Overview
+## How To Play
 
-...
+Fodinha é um jogo que pode ser jogado com 3 a 6 jogadores. O último jogador que permanecer no jogo com cartas é o vencedor. 
+
+Cada jogador inicia o jogo com cinco cartas.
+O jogo é distribuído em turnos, e cada turno é composto por rodadas.
+Cada participante começa o jogo com 5 cartas.
+
+No começo de um turno, todos jogadores começam dizendo quantas rodadas cada um acha que vão vencer, dão um palpite.
+Então começam as rodadas daquele turno.
+Em cada rodada, um jogador começa jogando uma carta da sua mão na mesa. Em seguida os jogadores à direita dele, seguindo o círculo jogam uma carta. A rodada termina quando todos jogadores tiverem jogado, e quem tiver jogado a maior carta é quem ganhou a rodada. O jogador que venceu inicia uma nova rodada, e assim acontecem as rodadas até que todos jogadores tenham jogado todas suas cartas.
+Após a última rodada, é contado quantas rodadas cada jogador venceu, e os que tiverem errado o seu palpite inicial (exemplo: deu o palpite que iria fazer 1 jogada, mas fez 2), perde para o próximo turno a diferença entre o número dito no palpite e o número de jogadas que realmente fez (no caso, 1). Então no próximo turno ao invés de começar com 5, vai começar com essa diferença a menos.
+
+Então inicia-se um novo turno, e assim sucessivamente. 
+
+Quando um jogador perder todas as cartas no final de um turno, ele está fora do jogo.
+
+Quando um jogador for o único a jogar em uma determinada rodada de um turno, ele automaticamente vence aquela rodada.
+
+No final quem for o último a sobrar com cartas, vence.
 
 ## Installation
 
