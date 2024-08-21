@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
-import { useParams, useNavigate, useLocation } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { CopyToClipboard } from 'react-copy-to-clipboard'
 import { Container } from 'react-bootstrap'
 
@@ -9,23 +9,25 @@ import '../assets/WaitingPage.scss'
 import socket from '../socket'
 
 const WaitingPage = () => {
-  const navigate = useNavigate()
+  // const navigate = useNavigate()
 
   const { roomID } = useParams()
+  const [playerNames, setPlayerNames] = useState<string[]>([])
   const [showCopyMessage, setShowCopyMessage] = useState(false)
 
-  const location = useLocation()
   const timeoutRef = useRef(null)
-  const name = location.state
 
   useEffect(() => {
-    socket.emit('onPlayerReady', { name })
-    socket.on('startGameSession', () => {
-      navigate(`/game/${roomID}`)
+    socket.on('canStartGame', () => {
+      // navigate(`/game/${roomID}`)
+    })
+    socket.on('playerJoined', ({ playerNames }) => {
+      setPlayerNames(playerNames)
     })
 
     return () => {
-      socket.off('startGameSession')
+      socket.off('canStartGame')
+      socket.off('playerJoined')
     }
   })
 
@@ -42,6 +44,7 @@ const WaitingPage = () => {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }}>
       <Container className="waiting-page-container vh-100 vw-100 d-flex align-items-center justify-content-center">
+        <h2> Players in room: {playerNames.join(', ')}</h2>
         <h2 className="mt-md-3 ms-2 me-2 mb-2">WAITING FOR OTHER PLAYER...</h2>
         <div className="flickity-container mt-2 mt-md-4 mb-2 mb-md-4">
           <div className="hand">

@@ -1,11 +1,11 @@
-interface NewShuffleResponse {
+export interface NewShuffleResponse {
   success: boolean
   deck_id: string
   shuffled: boolean
   remaining: number
 }
 
-interface Card {
+export interface Card {
   code: string
   image: string
   images: {
@@ -16,14 +16,14 @@ interface Card {
   suit: string
 }
 
-interface DrawCardsResponse {
+export interface DrawCardsResponse {
   success: boolean
   deck_id: string
   cards: Card[]
   remaining: number
 }
 
-interface ReturnCards {
+export interface ReturnCards {
   success: boolean
   deck_id: string
   shuffled: boolean

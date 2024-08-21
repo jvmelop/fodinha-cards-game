@@ -1,11 +1,8 @@
-import axios from 'axios'
-
-const deckAPI = axios.create({
-  baseURL: 'https://deckofcardsapi.com/api/deck/',
-})
+import deckAPI from './deckAPI'
 
 export const initializeGame = async (gameState: GameState) => {
-  const deck = await createDeckID()
+  const deck = await deckAPI.newShuffledDeck()
+
   const deckID = deck.deck_id
   const playerSockets = Object.keys(gameState.players)
 
@@ -49,78 +46,14 @@ export const createPlayerState = (socketID: string): PlayerState => {
   }
 }
 
-const createDeckID = async () => {
-  const cards = [
-    'AS',
-    '2S',
-    '3S',
-    '4S',
-    '5S',
-    '6S',
-    '7S',
-    'JS',
-    'QS',
-    'KS',
-    'AD',
-    '2D',
-    '3D',
-    '4D',
-    '5D',
-    '6D',
-    '7D',
-    'JD',
-    'QD',
-    'KD',
-    'AC',
-    '2C',
-    '3C',
-    '4C',
-    '5C',
-    '6C',
-    '7C',
-    'JC',
-    'QC',
-    'KC',
-    'AH',
-    '2H',
-    '3H',
-    '4H',
-    '5H',
-    '6H',
-    '7H',
-    'JH',
-    'QH',
-    'KH',
-  ]
-  const { data } = await deckAPI.get<NewShuffleResponse>('new/shuffle/', {
-    params: {
-      cards: cards.join(','),
-      deck_count: 1,
-    },
-  })
-  return data
-}
-
 export const Draw = async (deckID: string, count: number, socketID: string | null = null) => {
-  const { data: response } = await deckAPI.get<DrawCardsResponse>(`${deckID}/draw/`, {
-    params: {
-      count,
-    },
-  })
+  const response = await deckAPI.drawCards(deckID, count)
+
   response.cards = response.cards.map((card) => ({
     ...card,
     cardOwnership: socketID,
     isVisible: true,
   }))
-  return response
-}
-
-export const Return = async (deckID: string, cards: string[]) => {
-  const { data: response } = await deckAPI.get(`${deckID}/return/`, {
-    params: {
-      cards: cards.join(','),
-    },
-  })
   return response
 }
 
@@ -174,7 +107,7 @@ export const updateGameState = async (
   // for (const [playerID, newPlayer] of reorderedPlayers) {
   //   nullIndex = newPlayer.hand.findIndex((card) => card === null);
   //   if (newRemainingCards === 0 && trumpCard?.isVisible === true) {
-  //     await Return(deckID, [trumpCard.code]);
+  //     await deckAPI.returnCardsToDeck(deckID, cards)
   //     trumpCard.isVisible = false;
   //   }
   //   if (nullIndex !== -1) {

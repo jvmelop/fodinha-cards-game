@@ -1,9 +1,17 @@
 import deckAPI from './deckAPI'
+import {
+  Player,
+  GameStateEnum,
+  CurrentTurnInfo,
+  CurrentTurnRoundInfo,
+  GameStateForPlayer,
+  Opponent,
+} from './../../types/gameTypes'
 
 export default class GameController {
   private deckID: string = ''
   private readonly players: Record<string, Player> = {}
-  private dealerID: string = '' // Will be set on initGame()
+  private dealerID: string = '' // Will be set on startGame()
   private waitedPlayerID: string | null = null
   private currentRound: number = 0
   private currentTurn: number = 0
@@ -11,28 +19,46 @@ export default class GameController {
 
   private currentTurnInfo: CurrentTurnInfo = {} as const
 
-  constructor(playerIDs: { socketID: string; nickname: string }[]) {
-    if (playerIDs.length < 2) throw new Error('GameController - At least two players are required')
-
-    playerIDs.forEach(({ socketID, nickname }, i) => {
-      this.players[socketID] = {
-        socketID,
-        nickname,
-        countInitialCards: 5,
-        cards: [],
-        roundsWon: 0,
-        initialGuess: -1,
-        order: i,
-        readyForNewTurn: true,
-      }
-    })
+  constructor(
+    public gameID: string,
+    public ownerID: string,
+    nickname: string,
+  ) {
+    this.addPlayer(ownerID, nickname)
   }
 
   private get arrPlayers() {
     return Object.values(this.players)
   }
 
-  public async initGame() {
+  public get playerNames() {
+    return this.arrPlayers.map((p) => p.nickname)
+  }
+
+  public addPlayer(socketID: string, nickname: string) {
+    this.players[socketID] = {
+      socketID,
+      nickname,
+      countInitialCards: 5,
+      cards: [],
+      roundsWon: 0,
+      initialGuess: -1,
+      order: this.arrPlayers.length + 1,
+      readyForNewTurn: true,
+    }
+  }
+
+  public removePlayer(socketID: string) {
+    delete this.players[socketID]
+  }
+
+  public canStartGame() {
+    return this.arrPlayers.length >= 2
+  }
+
+  public async startGame() {
+    if (this.arrPlayers.length < 2) throw new Error('GameController - At least two players are required')
+
     this.deckID = (await deckAPI.newShuffledDeck()).deck_id
     await this.startNewTurn()
   }
@@ -82,7 +108,8 @@ export default class GameController {
 
     let i = 0
     while (i++ < this.arrPlayers.length) {
-      const nextPlayerOrder = currPlayer.order === this.arrPlayers.length - 1 ? 0 : currPlayer.order + 1
+      const isLastPlayer = currPlayer.order === this.arrPlayers.length
+      const nextPlayerOrder = isLastPlayer ? 1 : currPlayer.order + 1
       const nextPlayer = this.arrPlayers.find((p) => p.order === nextPlayerOrder + i)!
 
       if (nextPlayer.countInitialCards > 0) return nextPlayer

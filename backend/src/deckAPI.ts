@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { NewShuffleResponse, DrawCardsResponse } from './../../types/deckAPITypes'
 
 const api = axios.create({
   baseURL: 'https://deckofcardsapi.com/api/deck/',

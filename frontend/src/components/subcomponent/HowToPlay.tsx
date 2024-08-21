@@ -65,12 +65,13 @@ const HowToPlay = () => {
             </div>
             <Accordion defaultActiveKey="0">
               {accordionItems.map((item, index) => (
-                <Accordion.Item eventKey={String(index)}>
+                <Accordion.Item eventKey={String(index)} key={index}>
                   <Accordion.Header>{item.title}</Accordion.Header>
                   <Accordion.Body>
                     {item.image && (
                       <Image
                         className="float-start mr-5"
+                        alt={`image-${index}`}
                         style={{
                           maxWidth: '400px',
                           marginRight: '18px',

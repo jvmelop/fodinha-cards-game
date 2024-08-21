@@ -1,24 +1,6 @@
-type CreateGameRoomResponse =
-  | {
-      gameID: number
-      success: true
-    }
-  | {
-      error: Error
-      success: false
-    }
+import { Card } from "./deckAPITypes"
 
-type JoinGameRoomResponse =
-  | {
-      gameID: number
-      success: true
-    }
-  | {
-      error: Error
-      success: false
-    }
-
-interface Player {
+export interface Player {
   socketID: string
   nickname: string
   countInitialCards: number
@@ -29,7 +11,7 @@ interface Player {
   readyForNewTurn: boolean
 }
 
-interface Opponent {
+export interface Opponent {
   nickname: string
   countInitialCards: number
   countCardsInHand: number
@@ -38,17 +20,17 @@ interface Opponent {
   order: number
 }
 
-enum GameStateEnum {
+export enum GameStateEnum {
   Guesses,
   PlayingRounds,
   ClosingTurn,
 }
 
-type CurrentTurnRoundInfo = { playedCards: Record<string, string>; winnerID: string } | null
+export type CurrentTurnRoundInfo = { playedCards: Record<string, string>; winnerID: string } | null
 
-type CurrentTurnInfo = Record<string, CurrentTurnRoundInfo>
+export type CurrentTurnInfo = Record<string, CurrentTurnRoundInfo>
 
-interface GameStateForPlayer {
+export interface GameStateForPlayer {
   player: Player
   opponents: Opponent[]
   dealerID: string

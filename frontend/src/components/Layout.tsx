@@ -31,7 +31,7 @@ const CardGroup = styled.div`
   overflow: visible;
 `
 
-const CardContainer = styled.div`
+const CardContainer = styled.div<{ isPlayer: boolean }>`
   display: flex;
   justify-content: center;
   align-items: center;

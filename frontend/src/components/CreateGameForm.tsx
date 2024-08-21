@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Container, Form, Button } from 'react-bootstrap'
@@ -16,37 +16,6 @@ const CreateGameForm = () => {
   const [showErrorMessage, setShowErrorMessage] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
-  // Handle receiving the response for create room and join room
-  useEffect(() => {
-    socket.on('createRoomResponse', (response) => {
-      if (response.success) {
-        const roomID = response.gameID
-        navigate(`/waiting/${roomID}`, { state: name })
-      } else {
-        console.error(response.error)
-      }
-    })
-
-    socket.on('joinRoomResponse', (response) => {
-      if (response.success) {
-        const roomID = response.gameID
-        navigate(`/waiting/${roomID}`, { state: name })
-      } else {
-        setErrorMessage('Game room does not exist.')
-        setShowErrorMessage(true)
-        setTimeout(() => {
-          setShowErrorMessage(false)
-        }, 2500)
-        console.error(response.error)
-      }
-    })
-
-    return () => {
-      socket.off('createRoomResponse')
-      socket.off('joinRoomResponse')
-    }
-  })
-
   const GameTitle = () => {
     return (
       <motion.div
@@ -63,7 +32,8 @@ const CreateGameForm = () => {
   // Handle the response for creating a room
   const handleSubmit: React.FormEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault()
-    if (name.trim() === '') {
+
+    if (name === '') {
       setErrorMessage('Please enter a valid name.')
       setShowErrorMessage(true)
       setTimeout(() => {
@@ -72,7 +42,9 @@ const CreateGameForm = () => {
       return
     }
 
-    socket.emit('createGameRoom', (response: ICreateGameRoom) => {
+    console.log('emit createGameRoom')
+    socket.emit('createGameRoom', { nickname: name }, (response) => {
+      console.log('receive createGameRoom')
       if (response.success) {
         const roomID = response.gameID
         navigate(`/waiting/${roomID}`, { state: name })
@@ -95,7 +67,7 @@ const CreateGameForm = () => {
       return
     }
 
-    socket.emit('joinGameRoom', { gameID }, (response: IJoinGameRoom) => {
+    socket.emit('joinGameRoom', { gameID, nickname: name }, (response) => {
       if (response.success) {
         navigate(`/waiting/${gameID}`, { state: name })
       } else {
@@ -119,7 +91,7 @@ const CreateGameForm = () => {
             <Form.Control
               type="text"
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => setName(event.target.value.trim())}
               className="create-game-form-input"
               id="name"
               placeholder="e.g., John"
