@@ -1,0 +1,20 @@
+import { GameStateForPlayer } from './gameTypes'
+
+type CreateGameRoomResponse = { gameState: GameStateForPlayer; success: true } | { error: Error; success: false }
+type JoinGameRoomResponse = { gameState: GameStateForPlayer; success: true } | { error: Error; success: false }
+type LeaveGameRoomResponse = { success: true } | { error: Error; success: false }
+
+export interface ServerToClientEvents {
+  updateGameState: (data: { gameState: GameStateForPlayer }) => void
+  canStartGame: (data: { canStartGame: boolean }) => void
+  gameClosed: (data: { message: string }) => void
+  gameStarted: () => void
+}
+
+export interface ClientToServerEvents {
+  createGameRoom: (data: { nickname: string }, callback: (response: CreateGameRoomResponse) => void) => void
+  joinGameRoom: (data: { gameID: string; nickname: string }, callback: (response: JoinGameRoomResponse) => void) => void
+  leaveGameRoom: (callback: (response: LeaveGameRoomResponse) => void) => void
+  onPlayerReady: () => void
+  startGame: () => void
+}
