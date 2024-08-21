@@ -1,30 +1,32 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 import { Container } from 'react-bootstrap'
 import '../assets/CardGameBoard.css'
+import useGame from '../hooks/useGame'
 
 const CardGameBoard = () => {
-  const { roomID } = useParams()
+  const { gameState } = useGame()
 
-  // const [remainingCards, setRemainingCards] = useState(null);
-  // const [isGameEnd, setIsGameEnd] = useState(false)
+  const { gameID } = useParams()
 
-  // const renderGameEndScreen = () => {
-  //   return (
-  //     <GameOver
-  //       playerState={playerState}
-  //       opponentState={opponentState}
-  //       winnerName={playerState.score > opponentState.score ? playerState.name : opponentState.name}
-  //     ></GameOver>
-  //   )
-  // }
+  const [playerNames, setPlayerNames] = useState<string[]>([])
+
+  useEffect(() => {
+    if (!gameState) return setPlayerNames([])
+
+    const names = [gameState.player, ...gameState.opponents].sort((p1, p2) => p1.order - p2.order).map((p) => p.nickname)
+    setPlayerNames(names)
+  }, [gameState])
+
+  if (!gameState || gameID !== gameState.gameID) {
+    return <></>
+  }
 
   return (
     <Container fluid className="game-container">
-      {/* {isGameEnd ? renderGameEndScreen() : null}
-      {remainingCards === 0 && <NoCardsRemainingMessage duration={1500} />} */}
-      <h1>Card Game Board! Room ID: {roomID}</h1>
+      <h1>Card Game Board! Room ID: {gameID}</h1>
+      <h2> Players in room: {playerNames.join(', ')}</h2>
     </Container>
   )
 }

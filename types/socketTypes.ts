@@ -1,11 +1,14 @@
-type CreateGameRoomResponse = { gameID: string; success: true} | { error: Error; success: false }
-type JoinGameRoomResponse = { gameID: string; success: true} | { error: Error; success: false }
+import { GameStateForPlayer } from "./gameTypes";
+
+type CreateGameRoomResponse = { gameState: GameStateForPlayer; success: true} | { error: Error; success: false }
+type JoinGameRoomResponse = { gameState: GameStateForPlayer; success: true} | { error: Error; success: false }
 type LeaveGameRoomResponse = { success: true} | { error: Error; success: false }
 
 export interface ServerToClientEvents {
-  playerJoined: (data: { playerNames: string[] }) => void
+  updateGameState: (data: { gameState: GameStateForPlayer }) => void
   canStartGame: (data: { canStartGame: boolean }) => void
-  playerDisconnected: () => void
+  gameClosed: () => void
+  gameStarted: () => void
 }
 
 export interface ClientToServerEvents {
@@ -13,9 +16,5 @@ export interface ClientToServerEvents {
   joinGameRoom: (data: { gameID: string; nickname: string }, callback: (response: JoinGameRoomResponse) => void) => void
   leaveGameRoom: (callback: (response: LeaveGameRoomResponse) => void) => void
   onPlayerReady: () => void
+  startGame: () => void
 }
-
-// interface SocketData {
-//   name: string
-//   age: number
-// }

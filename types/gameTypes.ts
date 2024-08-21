@@ -12,6 +12,7 @@ export interface Player {
 }
 
 export interface Opponent {
+  socketID: string
   nickname: string
   countInitialCards: number
   countCardsInHand: number
@@ -21,6 +22,7 @@ export interface Opponent {
 }
 
 export enum GameStateEnum {
+  Creating,
   Guesses,
   PlayingRounds,
   ClosingTurn,
@@ -31,6 +33,8 @@ export type CurrentTurnRoundInfo = { playedCards: Record<string, string>; winner
 export type CurrentTurnInfo = Record<string, CurrentTurnRoundInfo>
 
 export interface GameStateForPlayer {
+  gameID: string
+  ownerID: string
   player: Player
   opponents: Opponent[]
   dealerID: string

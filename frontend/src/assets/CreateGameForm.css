@@ -40,10 +40,18 @@
   color: white;
   border: none;
   border-radius: 5px;
-  margin-bottom: 20px;
   width: 100%;
   cursor: pointer;
   transition: background-color 0.2s ease-in-out;
+}
+
+.create-game-form-or {
+  max-width: 80px;
+  width: 80px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .create-game-form-button:hover, .create-game-form-button:active, .create-game-form-button:focus {
@@ -56,7 +64,6 @@
   color: white;
   border: none;
   border-radius: 5px;
-  margin-bottom: 20px;
   width: 100%;
   cursor: pointer;
   transition: background-color 0.2s ease-in-out;

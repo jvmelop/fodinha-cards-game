@@ -1,21 +1,14 @@
 import deckAPI from './deckAPI'
-import {
-  Player,
-  GameStateEnum,
-  CurrentTurnInfo,
-  CurrentTurnRoundInfo,
-  GameStateForPlayer,
-  Opponent,
-} from './../../types/gameTypes'
+import { Player, GameStateEnum, CurrentTurnInfo, CurrentTurnRoundInfo, GameStateForPlayer, Opponent } from '../../types/gameTypes'
 
-export default class GameController {
+export default class GameManager {
   private deckID: string = ''
   private readonly players: Record<string, Player> = {}
   private dealerID: string = '' // Will be set on startGame()
   private waitedPlayerID: string | null = null
   private currentRound: number = 0
   private currentTurn: number = 0
-  private currentState: GameStateEnum = GameStateEnum.Guesses
+  private currentState: GameStateEnum = GameStateEnum.Creating
 
   private currentTurnInfo: CurrentTurnInfo = {} as const
 
@@ -27,12 +20,16 @@ export default class GameController {
     this.addPlayer(ownerID, nickname)
   }
 
-  private get arrPlayers() {
+  public get arrPlayers() {
     return Object.values(this.players)
   }
 
   public get playerNames() {
     return this.arrPlayers.map((p) => p.nickname)
+  }
+
+  get hasStarted() {
+    return this.currentState !== GameStateEnum.Creating
   }
 
   public addPlayer(socketID: string, nickname: string) {
@@ -57,14 +54,17 @@ export default class GameController {
   }
 
   public async startGame() {
-    if (this.arrPlayers.length < 2) throw new Error('GameController - At least two players are required')
+    if (this.arrPlayers.length < 2) throw new Error('GameManager - At least two players are required')
 
     this.deckID = (await deckAPI.newShuffledDeck()).deck_id
     await this.startNewTurn()
   }
 
   private canStartNewTurn() {
-    return this.currentState === GameStateEnum.ClosingTurn && this.arrPlayers.every((p) => p.readyForNewTurn)
+    return (
+      this.currentState === GameStateEnum.Creating ||
+      (this.currentState === GameStateEnum.ClosingTurn && this.arrPlayers.every((p) => p.readyForNewTurn))
+    )
   }
 
   private canStartPlayingRounds() {
@@ -86,7 +86,6 @@ export default class GameController {
     for (const player of this.arrPlayers) {
       player.cards = (await deckAPI.drawCards(this.deckID, player.countInitialCards)).cards
       player.initialGuess = -1
-      player.cards = []
       player.roundsWon = 0
     }
 
@@ -102,21 +101,23 @@ export default class GameController {
   }
 
   private getNextPlayer(socketID: string): Player {
-    const currPlayer = this.arrPlayers.find((p) => p.socketID === socketID)
+    const playerIndex = this.arrPlayers.findIndex((p) => p.socketID === socketID)
 
-    if (!currPlayer) throw new Error(`getNextPlayer - Player ${socketID} not found`)
-
-    let i = 0
-    while (i++ < this.arrPlayers.length) {
-      const isLastPlayer = currPlayer.order === this.arrPlayers.length
-      const nextPlayerOrder = isLastPlayer ? 1 : currPlayer.order + 1
-      const nextPlayer = this.arrPlayers.find((p) => p.order === nextPlayerOrder + i)!
-
-      if (nextPlayer.countInitialCards > 0) return nextPlayer
-      i++
+    if (playerIndex === -1) {
+      throw new Error(`getNextPlayer - Player ${socketID} not found`)
     }
 
-    throw new Error('getNextPlayer - No next player found')
+    let nextPlayerIndex = (playerIndex + 1) % this.arrPlayers.length
+
+    while (!this.arrPlayers[nextPlayerIndex]!.cards.length) {
+      nextPlayerIndex = (nextPlayerIndex + 1) % this.arrPlayers.length
+
+      if (nextPlayerIndex === playerIndex) {
+        throw new Error('getNextPlayer - No next player found')
+      }
+    }
+
+    return this.arrPlayers[nextPlayerIndex]!
   }
 
   private setWaitingForPlayerGuess() {
@@ -273,6 +274,7 @@ export default class GameController {
     const opponents: Opponent[] = this.arrPlayers
       .filter((p) => p.socketID !== socketID)
       .map((p) => ({
+        socketID: p.socketID,
         nickname: p.nickname,
         countInitialCards: p.countInitialCards,
         countCardsInHand: p.cards.length,
@@ -282,6 +284,8 @@ export default class GameController {
       }))
 
     return {
+      gameID: this.gameID,
+      ownerID: this.ownerID,
       player: this.players[socketID]!,
       opponents,
       dealerID: this.dealerID,

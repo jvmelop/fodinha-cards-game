@@ -3,8 +3,8 @@ import cors from 'cors'
 import http /* { get } */ from 'http'
 import crypto from 'crypto'
 import bodyParser from 'body-parser'
-import { Server } from 'socket.io'
-import GameController from './GameController'
+import { Server, Socket } from 'socket.io'
+import GameManager from './GameManager'
 import { ClientToServerEvents, ServerToClientEvents } from '../../types/socketTypes'
 
 const app = express()
@@ -96,13 +96,33 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
 //   }
 // }
 
-const games: Record<string, GameController> = {}
+const games: Record<string, GameManager> = {}
 const socketToGameMap: Record<string, string> = {}
 
 function getPlayerGame(socketID: string) {
   const gameID = socketToGameMap[socketID]
-  if (!gameID) throw new Error(`Player ${socketID} is not in a game.`)
+  if (!gameID) return null
   return games[gameID]!
+}
+
+function broadcastUpdate(gameManager: GameManager, socketToIgnore?: string) {
+  gameManager.arrPlayers.forEach((player) => {
+    if (socketToIgnore && player.socketID === socketToIgnore) return
+
+    io.to(player.socketID).emit('updateGameState', { gameState: gameManager.getGameStateForPlayer(player.socketID) })
+  })
+}
+
+function removePlayer(gameManager: GameManager, socket: Socket<ClientToServerEvents, ServerToClientEvents>) {
+  gameManager.removePlayer(socket.id)
+  delete socketToGameMap[socket.id]
+
+  if (socket.rooms.has(gameManager.gameID)) {
+    socket.leave(gameManager.gameID)
+  }
+
+  broadcastUpdate(gameManager, socket.id)
+  io.to(gameManager.ownerID).emit('canStartGame', { canStartGame: gameManager.canStartGame() })
 }
 
 // IO handler for new socket connection
@@ -111,28 +131,25 @@ io.on('connection', (socket) => {
 
   // Event handler for creating a game room
   socket.on('createGameRoom', ({ nickname }, callback) => {
-    console.log('\ncreateGameRoom\n')
     try {
       const gameID = crypto.randomBytes(3).toString('hex')
-      const gameController = new GameController(gameID, socket.id, nickname)
+      const gameManager = new GameManager(gameID, socket.id, nickname)
 
       socketToGameMap[socket.id] = gameID
-      games[gameID] = gameController
+      games[gameID] = gameManager
       socket.join(gameID)
 
-      callback({ gameID, success: true })
+      callback({ gameState: gameManager.getGameStateForPlayer(socket.id), success: true })
     } catch (error) {
-      console.log('error', error)
       callback({ error: error as Error, success: false })
     }
   })
 
   // Event handler for joining a game room
   socket.on('joinGameRoom', ({ gameID, nickname }, callback) => {
-    console.log('\njoinGameRoom\n')
-    const gameController = games[gameID]
+    const gameManager = games[gameID]
 
-    if (!gameID || !gameController) {
+    if (!gameID || !gameManager) {
       callback({
         success: false,
         error: new Error('Game does not exist.'),
@@ -140,26 +157,24 @@ io.on('connection', (socket) => {
       return
     }
 
-    gameController.addPlayer(socket.id, nickname)
+    gameManager.addPlayer(socket.id, nickname)
     socketToGameMap[socket.id] = gameID
 
     if (!socket.rooms.has(gameID)) {
       socket.join(gameID)
     }
 
-    callback({ gameID, success: true })
+    callback({ gameState: gameManager.getGameStateForPlayer(socket.id), success: true })
 
-    socket.to(gameID).emit('playerJoined', { playerNames: gameController.playerNames })
-
-    io.to(gameController.ownerID).emit('canStartGame', { canStartGame: gameController.canStartGame() })
+    broadcastUpdate(gameManager, socket.id)
+    io.to(gameManager.ownerID).emit('canStartGame', { canStartGame: gameManager.canStartGame() })
   })
 
   // Event handler for leaving a game room
   socket.on('leaveGameRoom', (callback) => {
-    console.log('\nleaveGameRoom\n')
-    const gameController = getPlayerGame(socket.id)
+    const gameManager = getPlayerGame(socket.id)
 
-    if (!gameController) {
+    if (!gameManager) {
       callback({
         success: false,
         error: new Error('Game does not exist.'),
@@ -167,38 +182,56 @@ io.on('connection', (socket) => {
       return
     }
 
-    gameController.removePlayer(socket.id)
-    delete socketToGameMap[socket.id]
-
-    if (socket.rooms.has(gameController.gameID)) {
-      socket.leave(gameController.gameID)
-    }
+    removePlayer(gameManager, socket)
 
     callback({ success: true })
-
-    socket.to(gameController.gameID).emit('playerJoined', { playerNames: gameController.playerNames })
-    io.to(gameController.ownerID).emit('canStartGame', { canStartGame: gameController.canStartGame() })
   })
 
-  // socket.on('startGame', async () => {
-  //   const gameController = getPlayerGame(socket.id)
-  //   if (!gameController.canStartGame()) throw new Error('Cannot start game')
-  //   await gameController.startGame()
-  // })
+  socket.on('startGame', async () => {
+    const gameManager = getPlayerGame(socket.id)
 
-  // // Event handler for when a player has joined a room and is ready
+    if (!gameManager) {
+      console.error(`Player ${socket.id} is not in a game.`)
+      return
+    }
+
+    if (!gameManager.canStartGame()) {
+      console.error(`Cannot start the game.`)
+      return
+    }
+
+    await gameManager.startGame()
+
+    broadcastUpdate(gameManager)
+  })
+
+  // Event handler for when a player has joined a room and is ready
   // socket.on('playerReady', async () => {
-  //   const gameController = getPlayerGame(socket.id)
-  //   gameController.setPlayerReady(socket.id)
+  //   const gameManager = getPlayerGame(socket.id)
+  //   gameManager.setPlayerReady(socket.id)
   // })
 
   // Event handler for when a socket disconnects
   socket.on('disconnect', () => {
-    // const gameController = getPlayerGame(socket.id)
-    // socket.to(gameController.gameID).emit('playerDisconnected')
-    // delete socketToGameMap[socket.id]
-    // delete games[gameController.gameID]
-    console.log(`Socket ${socket.id} disconnected.`)
+    try {
+      const gameManager = getPlayerGame(socket.id)
+
+      if (!gameManager) {
+        console.error(`Player ${socket.id} is not in a game.`)
+        return
+      }
+
+      if (gameManager.hasStarted || gameManager.ownerID === socket.id) {
+        delete socketToGameMap[socket.id]
+        delete games[gameManager.gameID]
+        socket.to(gameManager.gameID).emit('gameClosed')
+      } else {
+        removePlayer(gameManager, socket)
+        broadcastUpdate(gameManager, socket.id)
+      }
+
+      console.log(`Socket ${socket.id} disconnected.`)
+    } catch (err) {}
   })
 })
 
