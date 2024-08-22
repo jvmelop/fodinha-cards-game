@@ -11,7 +11,7 @@ interface GameContext {
 const GameContext = createContext<GameContext>({} as GameContext)
 
 export function GameProvider({ children }: React.PropsWithChildren) {
-  const [gameState, setGameState] = useState<GameStateForPlayer | null>(null)
+  const [gameState, setGameState] = useState<GameStateForPlayer | null>(testGameState)
 
   const isOwner = !!gameState && gameState.ownerID === gameState.player.socketID
 

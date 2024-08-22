@@ -15,6 +15,7 @@ export interface ClientToServerEvents {
   createGameRoom: (data: { nickname: string }, callback: (response: CreateGameRoomResponse) => void) => void
   joinGameRoom: (data: { gameID: string; nickname: string }, callback: (response: JoinGameRoomResponse) => void) => void
   leaveGameRoom: (callback: (response: LeaveGameRoomResponse) => void) => void
-  onPlayerReady: () => void
   startGame: () => void
+  playerReady: () => void
+  cardSelected: (data: { cardCode: string }) => void
 }
