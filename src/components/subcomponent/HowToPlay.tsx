@@ -3,7 +3,6 @@ import React, { useState } from 'react'
 import { Form, Button, Accordion, Image } from 'react-bootstrap'
 
 import DOMPurify from 'dompurify'
-import '../../assets/CreateGameForm.css'
 
 import { AnimatePresence, motion } from 'framer-motion'
 
@@ -47,7 +46,7 @@ const HowToPlay = () => {
   return (
     <div>
       <Form onClick={toggleMenu}>
-        <Button className="mb-3 help-game-form-button" type="button">
+        <Button className="mb-3 create-game-form-button red" type="button">
           HOW TO PLAY
         </Button>
       </Form>

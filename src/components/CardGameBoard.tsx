@@ -3,7 +3,6 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { Container } from 'react-bootstrap'
-import '../assets/CardGameBoard.css'
 import useGame from '../hooks/useGame'
 import socket from '../socket'
 import { GameStateEnum } from '../types/gameTypes'

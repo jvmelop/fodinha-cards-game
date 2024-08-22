@@ -9,7 +9,6 @@ import socket from '../socket'
 import useGame from '../hooks/useGame'
 import { GameStateEnum } from '../types/gameTypes'
 
-import '../assets/WaitingPage.scss'
 import DisconnectionHandler from './subcomponent/DisconnectionHandler'
 
 const WaitingPage = () => {

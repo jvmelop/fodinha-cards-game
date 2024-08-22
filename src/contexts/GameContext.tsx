@@ -2,7 +2,7 @@
 import { createContext, useState } from 'react'
 import { GameStateForPlayer } from '../types/gameTypes'
 
-export interface GameContext {
+interface GameContext {
   gameState: GameStateForPlayer | null
   updateGameState: (gameState: GameStateForPlayer | null) => void
   isOwner: boolean

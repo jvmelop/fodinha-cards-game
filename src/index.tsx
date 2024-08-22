@@ -3,8 +3,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 
-import 'font-awesome/css/font-awesome.min.css'
-import './assets/index.css'
+import './assets/index.scss'
 
 const root = ReactDOM.createRoot(document.getElementById('root')!)
 root.render(

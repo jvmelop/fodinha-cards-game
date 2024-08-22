@@ -1,93 +1,75 @@
-.create-game-form-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
+.create-game-form {
+  &-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  &-title {
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 30px;
+    font-family: "Helvetica", "sans-serif";
+  }
+  
+  &-input-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  &-label {
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: grey;
+  }
+  
+  &-input {
+    display: flex;
+    padding: 10px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 5px;
+    background-color: #f2f2f2;
+  }
+  
+  &-button {
+    padding: 10px 20px;
+    font-size: 1.2rem;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    width: 100%;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
 
-.create-game-form-title {
-  font-size: 3rem;
-  font-weight: bold;
-  margin-bottom: 30px;
-  font-family: "Helvetica", "sans-serif";
-}
+    &:hover, 
+    &:active, 
+    &:focus {
+      box-shadow: inset 1000 0 0 rgba(155, 33, 33, 0.853);
+    }
 
-.create-game-form-input-container {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.create-game-form-label {
-  font-size: 1.2rem;
-  margin-bottom: 5px;
-  font-weight: bold;
-  color: grey;
-}
-
-.create-game-form-input {
-  display: flex;
-  padding: 10px;
-  font-size: 1rem;
-  border: none;
-  border-radius: 5px;
-  background-color: #f2f2f2;
-}
-
-.create-game-form-button {
-  padding: 10px 20px;
-  font-size: 1.2rem;
-  background-color: #62b966;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  width: 100%;
-  cursor: pointer;
-  transition: background-color 0.2s ease-in-out;
-}
-
-.create-game-form-or {
-  max-width: 80px;
-  width: 80px;
-  padding: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.create-game-form-button:hover, .create-game-form-button:active, .create-game-form-button:focus {
-  background-color: #3d8b3c !important;
-}
-
-.join-game-form-button {
-  padding: 10px 20px;
-  background-color:#6662b9;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  width: 100%;
-  cursor: pointer;
-  transition: background-color 0.2s ease-in-out;
-}
-
-.join-game-form-button:hover, .join-game-form-button:active, .join-game-form-button:focus {
-  background-color: #3c3d8b !important;
-}
-
-.help-game-form-button {
-  padding: 10px 20px;
-  font-size: 1.2rem;
-  background-color: #ff4e4e;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  margin-bottom: 20px;
-  width: 100%;
-  cursor: pointer;
-  transition: background-color 0.2s ease-in-out;
-}
-
-.help-game-form-button:hover, .help-game-form-button:active, .help-game-form-button:focus {
-  background-color: #bc3b3b !important;
+    &.blue {
+      background-color: #6662b9 !important;
+    }
+    &.green {
+      background-color: #62b966 !important;
+    }
+    &.red {
+      background-color: #ff4e4e !important;
+    }
+  }
+  
+  &-or {
+    max-width: 80px;
+    width: 80px;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
 }
 
 .full-screen-box {

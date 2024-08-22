@@ -3,16 +3,16 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 
 import socket from '../../socket'
-import { useToast } from '../ui/toast/useToast'
+import useToast from '../../hooks/useToast'
 
 const DisconnectionHandler = () => {
   const navigate = useNavigate()
-  const { errorToast } = useToast()
+  const { toast } = useToast()
 
   useEffect(() => {
     socket.on('gameClosed', ({ message }) => {
       console.log('gameClosed', message)
-      errorToast(message, 3000)
+      toast(message, 3000)
 
       setTimeout(() => {
         navigate(`/`)

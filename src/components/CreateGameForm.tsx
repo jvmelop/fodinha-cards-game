@@ -8,17 +8,16 @@ import HowToPlay from './subcomponent/HowToPlay'
 import socket from '../socket'
 import useGame from '../hooks/useGame'
 
-import '../assets/CreateGameForm.css'
+import useToast from '../hooks/useToast'
 
 const CreateGameForm = () => {
   const navigate = useNavigate()
 
   const { updateGameState } = useGame()
+  const { toast } = useToast()
 
   const [name, setName] = useState('')
   const [gameID, setGameID] = useState('')
-  const [showErrorMessage, setShowErrorMessage] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
 
   // Handle the response for creating a room
   const handleSubmit: React.FormEventHandler<HTMLFormElement> = async (event) => {
@@ -66,11 +65,7 @@ const CreateGameForm = () => {
   }
 
   function showError(message: string) {
-    setErrorMessage(message)
-    setShowErrorMessage(true)
-    setTimeout(() => {
-      setShowErrorMessage(false)
-    }, 2500)
+    toast(message, 3000)
   }
 
   // Handle the response for joining a room
@@ -128,8 +123,17 @@ const CreateGameForm = () => {
           <Form.Group className="mb-2 mb-sm-5 text-left">
             <Row>
               <Col className="d-flex">
-                <Button className="mb-sm-6 create-game-form-button" type="submit" name="create">
+                <Button className="mb-sm-6 create-game-form-button green" type="submit" name="create">
                   CREATE GAME
+                </Button>
+                <Button
+                  className="mb-sm-6 create-game-form-button green"
+                  onClick={() => {
+                    showError('testeee')
+                  }}
+                  name="create"
+                >
+                  TOAST
                 </Button>
               </Col>
               <Col className="create-game-form-or">
@@ -146,7 +150,7 @@ const CreateGameForm = () => {
                     placeholder="Game Code"
                   />
                 </Form.Group>
-                <Button className="btn join-game-form-button" type="submit" name="join">
+                <Button className="btn create-game-form-button blue" type="submit" name="join">
                   JOIN VIA CODE
                 </Button>
               </Col>
@@ -154,7 +158,6 @@ const CreateGameForm = () => {
           </Form.Group>
         </Form>
         <HowToPlay></HowToPlay>
-        {showErrorMessage && <div className="notification-alert notification-alert--error">{errorMessage}</div>}
       </motion.div>
     </Container>
   )
