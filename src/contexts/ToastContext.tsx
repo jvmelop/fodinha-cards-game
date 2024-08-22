@@ -1,38 +1,51 @@
-import { createContext, useState } from 'react'
+import { createContext, PropsWithChildren, useState } from 'react'
 
-interface ToastContextInterface {
-  toast: (message: string, duration: number) => void
+type ToastType = 'success' | 'error' | 'info' | 'warning'
+
+interface Toast {
+  id: number
+  message: string
+  type: ToastType
 }
 
-const ToastContext = createContext<ToastContextInterface>({} as ToastContextInterface)
+interface ToastContextProps {
+  toast: (message: string, type: ToastType, duration: number) => void
+}
 
-export function ToastProvider({ children }: React.PropsWithChildren) {
-  const [showErrorMessage, setShowErrorMessage] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
+const ToastContext = createContext<ToastContextProps>({} as ToastContextProps)
 
-  function toast(message: string, duration: number) {
-    setErrorMessage(message)
-    setShowErrorMessage(true)
+export const ToastProvider = ({ children }: PropsWithChildren) => {
+  const [toasts, setToasts] = useState<Toast[]>([])
 
+  const addToast = (message: string, type: ToastType) => {
+    const id = Date.now()
+    const newToast: Toast = { id, message, type }
+    setToasts((prevToasts) => [...prevToasts, newToast])
+    return id
+  }
+
+  const removeToast = (id: number) => {
+    setToasts((prevToasts) => prevToasts.filter((toast) => toast.id !== id))
+  }
+
+  const toast = (message: string, type: ToastType, duration: number) => {
+    const id = addToast(message, type)
     setTimeout(() => {
-      setErrorMessage('')
-      setShowErrorMessage(false)
+      removeToast(id)
     }, duration)
   }
 
-  const Toast = () => {
-    console.log('>>', errorMessage, showErrorMessage)
-    return <>{showErrorMessage && <div className="notification-alert notification-alert--error">{errorMessage}</div>}</>
-  }
-
   return (
-    <ToastContext.Provider
-      value={{
-        toast,
-      }}
-    >
+    <ToastContext.Provider value={{ toast }}>
+      <div className="toast-message-container">
+        {toasts.map((toast) => (
+          <div key={toast.id} className={`toast-message ${toast.type}`}>
+            <span>{toast.message}</span>
+            <button onClick={() => removeToast(toast.id)}>🗙</button>
+          </div>
+        ))}
+      </div>
       {children}
-      <Toast />
     </ToastContext.Provider>
   )
 }

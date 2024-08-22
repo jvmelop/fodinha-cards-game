@@ -17,6 +17,8 @@ const CardGameBoard = () => {
 
   const [playerNames, setPlayerNames] = useState<string[]>([])
 
+  console.log('gameState', gameState)
+
   useEffect(() => {
     if (!gameState) return setPlayerNames([])
 

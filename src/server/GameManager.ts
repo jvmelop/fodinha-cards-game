@@ -146,12 +146,12 @@ export default class GameManager {
 
     if (player.socketID !== this.dealerID) throw new Error('setPlayerGuess - Dealer should be the last to guess')
 
-    this.currentState = GameStateEnum.PlayingRounds
+    this.currentState = GameStateEnum.PlayingCards
     this.startNewRound()
   }
 
   private startNewRound() {
-    if (this.currentState !== GameStateEnum.PlayingRounds) throw new Error('startNewRound - Invalid game state')
+    if (this.currentState !== GameStateEnum.PlayingCards) throw new Error('startNewRound - Invalid game state')
 
     this.currentRound++
 
@@ -159,7 +159,7 @@ export default class GameManager {
   }
 
   private setWaitingForPlayerMove() {
-    if (this.currentState !== GameStateEnum.PlayingRounds) throw new Error('setWaitingForPlayerMove - Invalid game state')
+    if (this.currentState !== GameStateEnum.PlayingCards) throw new Error('setWaitingForPlayerMove - Invalid game state')
 
     if (!this.waitedPlayerID) throw new Error('setWaitingForPlayerMove - No active player')
 
@@ -167,7 +167,7 @@ export default class GameManager {
   }
 
   public async setPlayerMove(socketID: string, cardCode: string) {
-    if (this.currentState !== GameStateEnum.PlayingRounds) throw new Error('setPlayerMove - Invalid game state')
+    if (this.currentState !== GameStateEnum.PlayingCards) throw new Error('setPlayerMove - Invalid game state')
 
     const player = this.players[socketID]
     if (!player) throw new Error(`setPlayerMove - Player ${this.waitedPlayerID} not found`)

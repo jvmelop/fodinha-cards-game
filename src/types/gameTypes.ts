@@ -22,10 +22,10 @@ export interface Opponent {
 }
 
 export enum GameStateEnum {
-  Creating,
-  Guesses,
-  PlayingRounds,
-  ClosingTurn,
+  Creating = 'Creating',
+  Guesses = 'Guesses',
+  PlayingCards = 'PlayingCards',
+  ClosingTurn = 'ClosingTurn',
 }
 
 export type CurrentTurnRoundInfo = { playedCards: Record<string, string>; winnerID: string } | null

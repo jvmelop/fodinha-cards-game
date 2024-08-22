@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CopyToClipboard } from 'react-copy-to-clipboard'
@@ -10,6 +10,7 @@ import useGame from '../hooks/useGame'
 import { GameStateEnum } from '../types/gameTypes'
 
 import DisconnectionHandler from './subcomponent/DisconnectionHandler'
+import useToast from '../hooks/useToast'
 
 const WaitingPage = () => {
   const navigate = useNavigate()
@@ -19,9 +20,9 @@ const WaitingPage = () => {
   const { gameID } = useParams()
   const [playerNames, setPlayerNames] = useState<string[]>([])
   const [startEnabled, setStartEnabled] = useState(false)
-  const [showCopyMessage, setShowCopyMessage] = useState(false)
+  const [startLoading, setStartLoading] = useState(false)
 
-  const timeoutRef = useRef(null)
+  const { toast } = useToast()
 
   useEffect(() => {
     return () => {
@@ -57,29 +58,30 @@ const WaitingPage = () => {
 
   const handleStartGame = () => {
     socket.emit('startGame')
+    setStartLoading(true)
   }
 
   const handleCopy = () => {
-    if (timeoutRef.current !== null) {
-      clearTimeout(timeoutRef.current)
-    }
-    setShowCopyMessage(true)
-    setTimeout(() => {
-      setShowCopyMessage(false)
-    }, 2500)
+    toast('Game Code copied!', 'success', 5000)
   }
 
   if (!gameState || gameID !== gameState.gameID) {
     return <></>
   }
 
-  console.log({ startEnabled })
-
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }}>
       <Container className="waiting-page-container vh-100 vw-100 d-flex align-items-center justify-content-center">
-        <h2> Players in room: {playerNames.join(', ')}</h2>
-        <h2 className="mt-md-3 ms-2 me-2 mb-2">WAITING FOR OTHER PLAYER...</h2>
+        <h2 className="mt-md-3 ms-2 me-2 mb-2">PLAYERS IN ROOM</h2>
+        <div className="player-names-container">
+          {playerNames.map((name, index) => (
+            <div key={index} className="player-name">
+              <span>{index + 1}.</span>
+              <strong>{name}</strong>
+              {index === 0 ? '👑' : ''}
+            </div>
+          ))}
+        </div>
         <div className="flickity-container mt-2 mt-md-4 mb-2 mb-md-4">
           <div className="hand">
             <div className="card card-1">
@@ -102,10 +104,14 @@ const WaitingPage = () => {
           </CopyToClipboard>
         </div>
         <p className="mt-4 mt-md-3 ms-2 me-2">Share the above code with your friends so they can join your game!</p>
-        {showCopyMessage && <div className="notification-alert notification-alert--success"> Game Code copied!</div>}
         {isOwner && (
-          <Button className="btn join-game-form-button" disabled={!startEnabled} onClick={handleStartGame} name="join">
-            {startEnabled ? 'START GAME' : 'WAITING FOR PLAYERS...'}
+          <Button
+            className="btn create-game-form-button blue w-50"
+            disabled={!startEnabled}
+            onClick={handleStartGame}
+            name="join"
+          >
+            {startEnabled ? (startLoading ? 'STARTING...' : 'START GAME') : 'WAITING FOR PLAYERS...'}
           </Button>
         )}
       </Container>

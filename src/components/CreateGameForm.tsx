@@ -65,7 +65,7 @@ const CreateGameForm = () => {
   }
 
   function showError(message: string) {
-    toast(message, 3000)
+    toast(message, 'error', 3000)
   }
 
   // Handle the response for joining a room
@@ -125,15 +125,6 @@ const CreateGameForm = () => {
               <Col className="d-flex">
                 <Button className="mb-sm-6 create-game-form-button green" type="submit" name="create">
                   CREATE GAME
-                </Button>
-                <Button
-                  className="mb-sm-6 create-game-form-button green"
-                  onClick={() => {
-                    showError('testeee')
-                  }}
-                  name="create"
-                >
-                  TOAST
                 </Button>
               </Col>
               <Col className="create-game-form-or">
