@@ -1,0 +1,32 @@
+.player-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+
+  .player-info {
+    font-weight: bold;
+    right: 4vw;
+    font-size: 20px;
+    background-color: white;
+    border: 3px solid #262722;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 25px;
+  }
+
+  .player-cards {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-content: center;
+    background-color: green;
+    border-radius: 8px;
+    overflow: visible;
+    height: 200px;
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+}

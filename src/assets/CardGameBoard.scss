@@ -2,10 +2,41 @@
   overflow: hidden;
   width: 100vw;
   height: 100vh;
+  display: flex;
+  flex-direction: column;
 
-  &-header {
+  .game-header {
     background-color: rgb(54, 147, 54);
     padding: 5px;
+  }
+
+  .game-content {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    height: 100%;
+
+    .game-player-row,
+    .game-board-row,
+    .game-opponents-row {
+      display: flex;
+      height: 100%;
+      width: 100%;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .game-opponents-row {
+      background-color: red;
+    }
+
+    .game-board-row {
+      background-color: yellow;
+    }
+
+    .game-player-row {
+      background-color: blue;
+    }
   }
 }
 
@@ -67,26 +98,26 @@
   animation-fill-mode: forwards; /* Keep the final state of the animation */
 }
 
-@media (min-width: 0px) {
-  /* Medium screens (md) and above */
-  .game-content {
-    transform: scale(0.9);
-  }
-}
+// @media (min-width: 0px) {
+//   /* Medium screens (md) and above */
+//   .game-content {
+//     transform: scale(0.9);
+//   }
+// }
 
-@media (min-width: 576px) {
-  /* Medium screens (md) and above */
-  .game-content {
-    transform: scale(0.7);
-  }
-}
+// @media (min-width: 576px) {
+//   /* Medium screens (md) and above */
+//   .game-content {
+//     transform: scale(0.7);
+//   }
+// }
 
-@media (min-width: 1152px) {
-  /* Medium screens (md) and above */
-  .game-content {
-    transform: scale(0.6);
-  }
-}
+// @media (min-width: 1152px) {
+//   /* Medium screens (md) and above */
+//   .game-content {
+//     transform: scale(0.6);
+//   }
+// }
 
 @keyframes scoreAnimation {
   0% {

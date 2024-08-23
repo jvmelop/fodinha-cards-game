@@ -7,6 +7,7 @@ import CardGameBoard from './components/CardGameBoard'
 import WaitingPage from './components/WaitingPage'
 import { GameProvider } from './contexts/GameContext'
 import { ToastProvider } from './contexts/ToastContext'
+import DisconnectionHandler from './components/subcomponent/DisconnectionHandler'
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
               <Route path="/game/:gameID" element={<CardGameBoard />} />
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>
+            <DisconnectionHandler />
           </BrowserRouter>
         </ToastProvider>
       </GameProvider>

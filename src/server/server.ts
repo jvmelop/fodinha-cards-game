@@ -141,10 +141,10 @@ io.on('connection', (socket) => {
   console.log(`Socket ${socket.id} connected.`)
 
   // Event handler for creating a game room
-  socket.on('createGameRoom', ({ nickname }, callback) => {
+  socket.on('createGameRoom', ({ name }, callback) => {
     try {
       const gameID = crypto.randomBytes(3).toString('hex')
-      const gameManager = new GameManager(gameID, socket.id, nickname)
+      const gameManager = new GameManager(gameID, socket.id, name)
 
       socketToGameMap[socket.id] = gameID
       games[gameID] = gameManager
@@ -157,7 +157,7 @@ io.on('connection', (socket) => {
   })
 
   // Event handler for joining a game room
-  socket.on('joinGameRoom', ({ gameID, nickname }, callback) => {
+  socket.on('joinGameRoom', ({ gameID, name }, callback) => {
     const gameManager = games[gameID]
 
     if (!gameID || !gameManager) {
@@ -168,7 +168,7 @@ io.on('connection', (socket) => {
       return
     }
 
-    gameManager.addPlayer(socket.id, nickname)
+    gameManager.addPlayer(socket.id, name)
     socketToGameMap[socket.id] = gameID
 
     if (!socket.rooms.has(gameID)) {

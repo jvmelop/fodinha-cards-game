@@ -5,7 +5,7 @@ export interface NewShuffleResponse {
   remaining: number
 }
 
-export interface Card {
+export interface CardAPI {
   code: string
   image: string
   images: {
@@ -19,7 +19,7 @@ export interface Card {
 export interface DrawCardsResponse {
   success: boolean
   deck_id: string
-  cards: Card[]
+  cards: CardAPI[]
   remaining: number
 }
 

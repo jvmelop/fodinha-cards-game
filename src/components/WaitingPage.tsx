@@ -9,7 +9,6 @@ import socket from '../socket'
 import useGame from '../hooks/useGame'
 import { GameStateEnum } from '../types/gameTypes'
 
-import DisconnectionHandler from './subcomponent/DisconnectionHandler'
 import useToast from '../hooks/useToast'
 
 const WaitingPage = () => {
@@ -36,7 +35,7 @@ const WaitingPage = () => {
   useEffect(() => {
     if (!gameState) return setPlayerNames([])
 
-    const names = [gameState.player, ...gameState.opponents].sort((p1, p2) => p1.order - p2.order).map((p) => p.nickname)
+    const names = [gameState.player, ...gameState.opponents].sort((p1, p2) => p1.order - p2.order).map((p) => p.name)
     setPlayerNames(names)
   }, [gameState])
 
@@ -115,7 +114,6 @@ const WaitingPage = () => {
           </Button>
         )}
       </Container>
-      <DisconnectionHandler />
     </motion.div>
   )
 }

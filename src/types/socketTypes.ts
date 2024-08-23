@@ -12,10 +12,10 @@ export interface ServerToClientEvents {
 }
 
 export interface ClientToServerEvents {
-  createGameRoom: (data: { nickname: string }, callback: (response: CreateGameRoomResponse) => void) => void
-  joinGameRoom: (data: { gameID: string; nickname: string }, callback: (response: JoinGameRoomResponse) => void) => void
+  createGameRoom: (data: { name: string }, callback: (response: CreateGameRoomResponse) => void) => void
+  joinGameRoom: (data: { gameID: string; name: string }, callback: (response: JoinGameRoomResponse) => void) => void
   leaveGameRoom: (callback: (response: LeaveGameRoomResponse) => void) => void
   startGame: () => void
   playerReady: () => void
-  cardSelected: (data: { cardCode: string }) => void
+  cardSelected: (data: { cardHiddenID: string }) => void
 }

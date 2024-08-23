@@ -32,7 +32,7 @@ const CreateGameForm = () => {
     const isCreate = event.nativeEvent.submitter.name === 'create'
 
     if (isCreate) {
-      socket.emit('createGameRoom', { nickname: name }, (response) => {
+      socket.emit('createGameRoom', { name }, (response) => {
         if (response.success) {
           updateGameState(response.gameState)
 
@@ -51,7 +51,7 @@ const CreateGameForm = () => {
       return
     }
 
-    socket.emit('joinGameRoom', { gameID, nickname: name }, (response) => {
+    socket.emit('joinGameRoom', { gameID, name }, (response) => {
       console.log(response)
       if (response.success) {
         updateGameState(response.gameState)
@@ -80,7 +80,7 @@ const CreateGameForm = () => {
   //     return
   //   }
 
-  //   socket.emit('joinGameRoom', { gameID, nickname: name }, (response) => {
+  //   socket.emit('joinGameRoom', { gameID, name: name }, (response) => {
   //     console.log(response)
   //     if (response.success) {
   //       updateGameState(response.gameState)

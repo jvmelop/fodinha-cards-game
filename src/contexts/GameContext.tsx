@@ -33,63 +33,33 @@ export function GameProvider({ children }: React.PropsWithChildren) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const testGameState = {
+const testGameState: GameStateForPlayer = {
   gameID: '41d936',
   ownerID: 'xdhADjd6LuJYwpW_AAAX',
   player: {
     socketID: 'xdhADjd6LuJYwpW_AAAX',
-    nickname: 'John',
+    name: 'John',
     countInitialCards: 5,
     cards: [
       {
-        code: 'QH',
         image: 'https://deckofcardsapi.com/static/img/QH.png',
-        images: {
-          svg: 'https://deckofcardsapi.com/static/img/QH.svg',
-          png: 'https://deckofcardsapi.com/static/img/QH.png',
-        },
-        value: 'QUEEN',
-        suit: 'HEARTS',
+        secretID: 'card-1',
       },
       {
-        code: 'AD',
         image: 'https://deckofcardsapi.com/static/img/aceDiamonds.png',
-        images: {
-          svg: 'https://deckofcardsapi.com/static/img/aceDiamonds.svg',
-          png: 'https://deckofcardsapi.com/static/img/aceDiamonds.png',
-        },
-        value: 'ACE',
-        suit: 'DIAMONDS',
+        secretID: 'card-2',
       },
       {
-        code: 'AH',
         image: 'https://deckofcardsapi.com/static/img/AH.png',
-        images: {
-          svg: 'https://deckofcardsapi.com/static/img/AH.svg',
-          png: 'https://deckofcardsapi.com/static/img/AH.png',
-        },
-        value: 'ACE',
-        suit: 'HEARTS',
+        secretID: 'card-3',
       },
       {
-        code: 'KS',
         image: 'https://deckofcardsapi.com/static/img/KS.png',
-        images: {
-          svg: 'https://deckofcardsapi.com/static/img/KS.svg',
-          png: 'https://deckofcardsapi.com/static/img/KS.png',
-        },
-        value: 'KING',
-        suit: 'SPADES',
+        secretID: 'card-4',
       },
       {
-        code: 'JD',
         image: 'https://deckofcardsapi.com/static/img/JD.png',
-        images: {
-          svg: 'https://deckofcardsapi.com/static/img/JD.svg',
-          png: 'https://deckofcardsapi.com/static/img/JD.png',
-        },
-        value: 'JACK',
-        suit: 'DIAMONDS',
+        secretID: 'card-5',
       },
     ],
     roundsWon: 0,
@@ -99,21 +69,52 @@ const testGameState = {
   },
   opponents: [
     {
-      socketID: 'geFAEZww6Tw48QsWAAAZ',
-      nickname: '41d936',
+      socketID: 'geFAEZww6Tw48QsWAAAZ-1',
+      name: 'mark',
       countInitialCards: 5,
-      countCardsInHand: 5,
+      cards: [{ secretID: 'card-1' }, { secretID: 'card-2' }, { secretID: 'card-3' }, { secretID: 'card-4' }],
+      roundsWon: 3,
+      initialGuess: 3,
+      order: 2,
+      readyForNewTurn: true,
+    },
+    {
+      socketID: 'geFAEZww6Tw48QsWAAAZ-2',
+      name: 'elias',
+      countInitialCards: 3,
+      cards: [{ secretID: 'card-1' }, { secretID: 'card-2' }],
+      roundsWon: 0,
+      initialGuess: 1,
+      order: 3,
+      readyForNewTurn: true,
+    },
+    {
+      socketID: 'geFAEZww6Tw48QsWAAAZ-3',
+      name: 'terry',
+      countInitialCards: 0,
+      cards: [],
       roundsWon: 0,
       initialGuess: -1,
-      order: 2,
+      order: 4,
+      readyForNewTurn: true,
     },
   ],
   dealerID: 'xdhADjd6LuJYwpW_AAAX',
-  waitedPlayerID: 'geFAEZww6Tw48QsWAAAZ',
+  waitedPlayerID: 'xdhADjd6LuJYwpW_AAAX',
   currentRound: 0,
   currentTurn: 1,
-  currentState: GameStateEnum.Creating,
-  currentTurnInfo: {},
+  currentState: GameStateEnum.Guesses,
+  currentTurnInfo: {
+    '1': {
+      playedCards: [
+        {
+          card: { secretID: 'card-1', image: 'https://deckofcardsapi.com/static/img/AS.png' },
+          player: { socketID: 'xdhADjd6LuJYwpW_AAAX', name: 'John' },
+        },
+      ],
+      winnerID: null,
+    },
+  },
 }
 
 export default GameContext
