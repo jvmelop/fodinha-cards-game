@@ -12,9 +12,9 @@ import DisconnectionHandler from './components/subcomponent/DisconnectionHandler
 function App() {
   return (
     <div className="App">
-      <GameProvider>
-        <ToastProvider>
-          <BrowserRouter>
+      <BrowserRouter>
+        <GameProvider>
+          <ToastProvider>
             <Routes>
               <Route path="/" element={<CreateGameForm />} />
               <Route path="/waiting/:gameID" element={<WaitingPage />} />
@@ -22,9 +22,9 @@ function App() {
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>
             <DisconnectionHandler />
-          </BrowserRouter>
-        </ToastProvider>
-      </GameProvider>
+          </ToastProvider>
+        </GameProvider>
+      </BrowserRouter>
     </div>
   )
 }

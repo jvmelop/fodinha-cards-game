@@ -51,7 +51,7 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
 // });
 
 // Delays code by a specified amount (in milliseconds)
-// const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // Sends two updates of game state to each client; an ongoing game state (for animation) and then the final complete game state
 // const sendUpdate = async (
@@ -105,11 +105,23 @@ function getPlayerGame(socketID: string) {
   return games[gameID]!
 }
 
-function broadcastGameUpdate(gameManager: GameManager, socketToIgnore?: string) {
+async function broadcastGameUpdate(gameManager: GameManager, socketToIgnore?: string) {
+  // if (idleDelay) {
+  //   gameManager.arrPlayers.forEach((player) => {
+  //     // if (socketToIgnore && player.socketID === socketToIgnore) return
+  //     io.to(player.socketID).emit('updateGameState', {
+  //       gameState: gameManager.getGameStateForPlayer(player.socketID),
+  //     })
+  //   })
+  //   await delay(idleDelay)
+  // }
+
   gameManager.arrPlayers.forEach((player) => {
     if (socketToIgnore && player.socketID === socketToIgnore) return
 
-    io.to(player.socketID).emit('updateGameState', { gameState: gameManager.getGameStateForPlayer(player.socketID) })
+    io.to(player.socketID).emit('updateGameState', {
+      gameState: gameManager.getGameStateForPlayer(player.socketID),
+    })
   })
 }
 
@@ -123,7 +135,7 @@ function broadcastEvent<K extends keyof ServerToClientEvents>(
   })
 }
 
-function removePlayerFromWaiting(gameManager: GameManager, socket: Socket<ClientToServerEvents, ServerToClientEvents>) {
+async function removePlayerFromWaiting(gameManager: GameManager, socket: Socket<ClientToServerEvents, ServerToClientEvents>) {
   gameManager.removePlayer(socket.id)
 
   delete socketToGameMap[socket.id]
@@ -132,7 +144,8 @@ function removePlayerFromWaiting(gameManager: GameManager, socket: Socket<Client
     socket.leave(gameManager.gameID)
   }
 
-  broadcastGameUpdate(gameManager, socket.id)
+  // await broadcastGameUpdate(gameManager, socket.id) // socketToIgnore
+  await broadcastGameUpdate(gameManager)
   io.to(gameManager.ownerID).emit('canStartGame', { canStartGame: gameManager.canStartGame() })
 }
 
@@ -141,7 +154,7 @@ io.on('connection', (socket) => {
   console.log(`Socket ${socket.id} connected.`)
 
   // Event handler for creating a game room
-  socket.on('createGameRoom', ({ name }, callback) => {
+  socket.on('createGameRoom', async ({ name }, callback) => {
     try {
       const gameID = crypto.randomBytes(3).toString('hex')
       const gameManager = new GameManager(gameID, socket.id, name)
@@ -149,6 +162,8 @@ io.on('connection', (socket) => {
       socketToGameMap[socket.id] = gameID
       games[gameID] = gameManager
       socket.join(gameID)
+
+      await broadcastGameUpdate(gameManager)
 
       callback({ gameState: gameManager.getGameStateForPlayer(socket.id), success: true })
     } catch (error) {
@@ -175,9 +190,10 @@ io.on('connection', (socket) => {
       socket.join(gameID)
     }
 
+    broadcastGameUpdate(gameManager)
+
     callback({ gameState: gameManager.getGameStateForPlayer(socket.id), success: true })
 
-    broadcastGameUpdate(gameManager, socket.id)
     io.to(gameManager.ownerID).emit('canStartGame', { canStartGame: gameManager.canStartGame() })
   })
 
@@ -216,11 +232,52 @@ io.on('connection', (socket) => {
     broadcastGameUpdate(gameManager)
   })
 
-  // Event handler for when a player has joined a room and is ready
-  // socket.on('playerReady', async () => {
-  //   const gameManager = getPlayerGame(socket.id)
-  //   gameManager.setPlayerReady(socket.id)
-  // })
+  socket.on('cardSelected', async ({ cardSecretID }) => {
+    const gameManager = getPlayerGame(socket.id)
+
+    if (!gameManager) {
+      console.error(`Player ${socket.id} is not in a game.`)
+      return
+    }
+
+    const allPlayersPlayed = await gameManager.setPlayerMove(socket.id, cardSecretID)
+
+    broadcastGameUpdate(gameManager)
+
+    if (!allPlayersPlayed) return
+
+    await delay(5000)
+
+    await gameManager.endRound()
+
+    broadcastGameUpdate(gameManager)
+  })
+
+  socket.on('playerGuess', async ({ guessValue }) => {
+    const gameManager = getPlayerGame(socket.id)
+
+    if (!gameManager) {
+      console.error(`Player ${socket.id} is not in a game.`)
+      return
+    }
+
+    gameManager.setPlayerGuess(socket.id, guessValue)
+
+    broadcastGameUpdate(gameManager)
+  })
+
+  socket.on('playerReady', async () => {
+    const gameManager = getPlayerGame(socket.id)
+
+    if (!gameManager) {
+      console.error(`Player ${socket.id} is not in a game.`)
+      return
+    }
+
+    gameManager.setPlayerReady(socket.id)
+
+    broadcastGameUpdate(gameManager)
+  })
 
   // Event handler for when a socket disconnects
   socket.on('disconnect', () => {

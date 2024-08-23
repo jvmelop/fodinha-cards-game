@@ -1,29 +1,35 @@
 'use client'
-import { createContext, useState } from 'react'
+import { createContext, useEffect, useState } from 'react'
 import { GameStateEnum, GameStateForPlayer } from '../types/gameTypes'
+import socket from '../socket'
 
 interface GameContext {
   gameState: GameStateForPlayer | null
-  updateGameState: (gameState: GameStateForPlayer | null) => void
   isOwner: boolean
 }
 
 const GameContext = createContext<GameContext>({} as GameContext)
 
 export function GameProvider({ children }: React.PropsWithChildren) {
-  const [gameState, setGameState] = useState<GameStateForPlayer | null>(testGameState)
+  const [gameState, setGameState] = useState<GameStateForPlayer | null>(null)
 
   const isOwner = !!gameState && gameState.ownerID === gameState.player.socketID
 
-  function updateGameState(gameState: GameStateForPlayer | null) {
-    setGameState(gameState)
-  }
+  useEffect(() => {
+    socket.on('updateGameState', ({ gameState }) => {
+      console.log('updateGameState', gameState)
+      setGameState(gameState)
+    })
+
+    return () => {
+      socket.off('updateGameState')
+    }
+  })
 
   return (
     <GameContext.Provider
       value={{
         gameState,
-        updateGameState,
         isOwner,
       }}
     >
@@ -103,13 +109,17 @@ const testGameState: GameStateForPlayer = {
   waitedPlayerID: 'xdhADjd6LuJYwpW_AAAX',
   currentRound: 0,
   currentTurn: 1,
-  currentState: GameStateEnum.Guesses,
+  currentState: GameStateEnum.PlayingCards,
   currentTurnInfo: {
     '1': {
       playedCards: [
         {
           card: { secretID: 'card-1', image: 'https://deckofcardsapi.com/static/img/AS.png' },
           player: { socketID: 'xdhADjd6LuJYwpW_AAAX', name: 'John' },
+        },
+        {
+          card: { secretID: 'card-1', image: 'https://deckofcardsapi.com/static/img/AS.png' },
+          player: { socketID: 'geFAEZww6Tw48QsWAAAZ-1', name: 'mark' },
         },
       ],
       winnerID: null,

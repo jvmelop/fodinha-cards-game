@@ -17,5 +17,6 @@ export interface ClientToServerEvents {
   leaveGameRoom: (callback: (response: LeaveGameRoomResponse) => void) => void
   startGame: () => void
   playerReady: () => void
-  cardSelected: (data: { cardHiddenID: string }) => void
+  cardSelected: (data: { cardSecretID: string }) => void
+  playerGuess: (data: { guessValue: number }) => void
 }

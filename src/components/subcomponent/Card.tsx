@@ -1,3 +1,4 @@
+'use client'
 import React from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 
@@ -49,7 +50,7 @@ const Card = ({
           exit={exitAnimation}
           transition={{ type: 'spring', bounce: 0.5, duration: 1 }}
         >
-          <motion.div whileHover={enableHover ? { scale: 1.1, translateY: '-10px' } : {}}>
+          <motion.div whileHover={enableHover ? { scale: 1.0, translateY: '-10px', cursor: 'pointer' } : {}}>
             <div onClick={onClick}>
               <motion.img src={cardImage} style={{ width: '100px', height: '100%', scale: 'cover' }} />
             </div>

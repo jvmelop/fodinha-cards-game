@@ -1,9 +1,11 @@
+'use client'
 import React from 'react'
-import { Row, Col } from 'react-bootstrap'
+import { Row } from 'react-bootstrap'
 
 import Card from './Card'
 import socket from '../../socket'
 import { GameStateEnum, PlayerClientSide } from '../../types/gameTypes'
+import GuessInput from './GuessInput'
 
 interface Props {
   playerState: PlayerClientSide
@@ -15,23 +17,33 @@ interface Props {
 
 const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer }: Props) => {
   const canClickCard = isPlayer && isTurn && currentState === GameStateEnum.PlayingCards
+  const askGuess = isPlayer && isTurn && currentState === GameStateEnum.Guesses
+
+  const handleGuessSelection = (guessValue: number) => {
+    if (askGuess) {
+      console.log('Guess selected:', guessValue)
+      socket.emit('playerGuess', { guessValue })
+    }
+  }
 
   const handleCardSelection = (cardSecretID: string) => {
     if (canClickCard) {
       console.log('Card clicked:', cardSecretID)
-      socket.emit('cardSelected', { cardHiddenID: cardSecretID })
+      socket.emit('cardSelected', { cardSecretID })
     }
   }
 
-  console.log({ player: playerState.socketID, isPlayer, isTurn, currentState, canClickCard })
+  // console.log({ player: playerState.socketID, isPlayer, isTurn, currentState, canClickCard, askGuess })
 
   return (
-    <Col className="player-container">
-      <Row className="player-info align-items-center w-100">
-        <div>{playerState.name}</div>
-        <span>{isDealer ? 'DEALER' : ''}</span>
-      </Row>
-      <Row className="player-cards">
+    <div className={`player-container ${isPlayer ? 'flex-column-reverse' : ''}`}>
+      <div className="player-info">
+        <div>
+          {playerState.name} {isDealer ? '(DEALER)' : ''}
+        </div>
+        {askGuess && <GuessInput handleSubmit={handleGuessSelection} />}
+      </div>
+      <Row className={`player-cards ${isPlayer ? 'player' : 'opponent'}`}>
         {playerState.cards.map((card, index) => (
           <Card
             key={index}
@@ -42,7 +54,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
           ></Card>
         ))}
       </Row>
-    </Col>
+    </div>
   )
 }
 

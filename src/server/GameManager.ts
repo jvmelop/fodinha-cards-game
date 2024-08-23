@@ -137,7 +137,7 @@ export default class GameManager {
     this.waitedPlayerID = this.getNextPlayer(this.waitedPlayerID || this.dealerID).socketID
   }
 
-  public setPlayerGuess(socketID: string, guess: number) {
+  public setPlayerGuess(socketID: string, guessValue: number) {
     if (this.currentState !== GameStateEnum.Guesses) throw new Error('setPlayerGuess - Invalid game state')
 
     const player = this.players[socketID]
@@ -146,9 +146,9 @@ export default class GameManager {
     if (player.socketID !== this.waitedPlayerID)
       throw new Error(`setPlayerGuess - Player ${player.socketID} is not the active player, it's ${this.waitedPlayerID}`)
 
-    if (guess < 0 || guess > player.cards.length) throw new Error('setPlayerGuess - Invalid guess')
+    if (guessValue < 0 || guessValue > player.cards.length) throw new Error('setPlayerGuess - Invalid guess')
 
-    player.initialGuess = guess
+    player.initialGuess = guessValue
 
     if (!this.canStartPlayingRounds()) {
       this.setWaitingForPlayerGuess()
@@ -177,7 +177,7 @@ export default class GameManager {
     this.waitedPlayerID = this.getNextPlayer(this.waitedPlayerID).socketID
   }
 
-  public async setPlayerMove(socketID: string, cardCode: string) {
+  public async setPlayerMove(socketID: string, secretID: string) {
     if (this.currentState !== GameStateEnum.PlayingCards) throw new Error('setPlayerMove - Invalid game state')
 
     const player = this.players[socketID]
@@ -186,34 +186,39 @@ export default class GameManager {
     if (player.socketID !== this.waitedPlayerID)
       throw new Error(`setPlayerMove - Player ${player.socketID} is not the active player, it's ${this.waitedPlayerID}`)
 
-    this.playCard(player, cardCode)
+    this.playCard(player, secretID)
 
-    const roundHasEnded = this.arrPlayers.every((p) => {
+    const allPlayersPlayed = this.arrPlayers.every((p) => {
       if (p.cards.length === 0) return true
       return p.countInitialCards - this.currentRound === p.cards.length
     })
 
-    if (roundHasEnded && this.canCloseTurn()) {
+    if (allPlayersPlayed) return true
+
+    this.setWaitingForPlayerMove()
+
+    return false
+  }
+
+  public async endRound() {
+    if (this.canCloseTurn()) {
       this.determineRoundWinner()
       this.currentState = GameStateEnum.ClosingTurn
       await this.closeTurn()
       return
     }
 
-    if (roundHasEnded) {
-      this.determineRoundWinner()
-      this.startNewRound()
-      return
-    }
-
-    this.setWaitingForPlayerMove()
+    this.determineRoundWinner()
+    this.startNewRound()
   }
 
   private playCard(player: Player, secretID: string) {
     const card = player.cards.find((c) => c.secretID === secretID)
     if (!card) throw new Error(`setPlayerMove - Player ${this.waitedPlayerID} does not have card with secretID ${secretID}`)
 
-    player.cards = player.cards.filter((c) => c.code !== secretID)
+    console.log('player.cards antes', secretID, player.cards)
+    player.cards = player.cards.filter((c) => c.secretID !== secretID)
+    console.log('player.cards depois', player.cards)
 
     const roundKey = `round-${this.currentRound}` as keyof CurrentTurnInfo<'server'>
 
@@ -289,7 +294,7 @@ export default class GameManager {
     this.players[socketID]!.readyForNewTurn = true
   }
 
-  public getGameStateForPlayer(socketID: string): GameStateForPlayer {
+  public getGameStateForPlayer(socketID: string): Omit<GameStateForPlayer, 'idle'> {
     if (!this.players[socketID]) throw new Error(`getGameStateForPlayer - Player ${socketID} not found`)
 
     const opponents = this.arrPlayers.filter((p) => p.socketID !== socketID).map((p) => this.playerToClientSide(p, false))
@@ -327,7 +332,7 @@ export default class GameManager {
   playerToClientSide(p: Player, self: boolean): PlayerClientSide {
     return {
       ...p,
-      cards: p.cards.map((c) => (self ? { secretID: 'x', image: c.image } : { secretID: 'x' })),
+      cards: p.cards.map((c) => (self ? { secretID: c.secretID, image: c.image } : { secretID: c.secretID })),
     }
   }
 }

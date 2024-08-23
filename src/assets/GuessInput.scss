@@ -1,0 +1,23 @@
+.guess-input-container {
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  align-items: end;
+  justify-content: center;
+  padding: 3px;
+  margin-top: auto;
+  font-size: 16px;
+  white-space: nowrap;
+  gap: 5px;
+
+  span {
+  }
+
+  input {
+    max-width: 60px;
+  }
+
+  .guess-input-form {
+    margin-top: 10px;
+  }
+}

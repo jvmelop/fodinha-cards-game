@@ -6,14 +6,12 @@ import { Container, Form, Button, Row, Col } from 'react-bootstrap'
 
 import HowToPlay from './subcomponent/HowToPlay'
 import socket from '../socket'
-import useGame from '../hooks/useGame'
 
 import useToast from '../hooks/useToast'
 
 const CreateGameForm = () => {
   const navigate = useNavigate()
 
-  const { updateGameState } = useGame()
   const { toast } = useToast()
 
   const [name, setName] = useState('')
@@ -34,8 +32,6 @@ const CreateGameForm = () => {
     if (isCreate) {
       socket.emit('createGameRoom', { name }, (response) => {
         if (response.success) {
-          updateGameState(response.gameState)
-
           const gameID = response.gameState.gameID
           navigate(`/waiting/${gameID}`, { state: name })
         } else {
@@ -52,10 +48,7 @@ const CreateGameForm = () => {
     }
 
     socket.emit('joinGameRoom', { gameID, name }, (response) => {
-      console.log(response)
       if (response.success) {
-        updateGameState(response.gameState)
-
         navigate(`/waiting/${gameID}`, { state: name })
       } else {
         showError(response.error.message)
@@ -67,35 +60,6 @@ const CreateGameForm = () => {
   function showError(message: string) {
     toast(message, 'error', 3000)
   }
-
-  // Handle the response for joining a room
-  // const handleGameCode: React.FormEventHandler<HTMLFormElement> = async (event) => {
-  //   event.preventDefault()
-  //   if (!name || !gameID) {
-  //     setErrorMessage('Please enter a valid name/game code.')
-  //     setShowErrorMessage(true)
-  //     setTimeout(() => {
-  //       setShowErrorMessage(false)
-  //     }, 2500)
-  //     return
-  //   }
-
-  //   socket.emit('joinGameRoom', { gameID, name: name }, (response) => {
-  //     console.log(response)
-  //     if (response.success) {
-  //       updateGameState(response.gameState)
-
-  //       navigate(`/waiting/${gameID}`, { state: name })
-  //     } else {
-  //       setErrorMessage(response.error.message)
-  //       setShowErrorMessage(true)
-  //       setTimeout(() => {
-  //         setShowErrorMessage(false)
-  //       }, 2500)
-  //       console.error(response.error)
-  //     }
-  //   })
-  // }
 
   return (
     <Container className="create-game-form-container vh-100 d-flex align-items-center justify-content-center">

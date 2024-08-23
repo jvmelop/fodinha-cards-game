@@ -8,7 +8,7 @@
     width: 20%;
     display: flex;
     justify-content: center;
-    align-content: center;
+    align-items: center;
   }
 
   #played-cards {
@@ -16,7 +16,7 @@
     width: 100%;
     display: flex;
     justify-content: center;
-    align-content: center;
+    align-items: center;
 
     .player-card-container {
       display: flex;

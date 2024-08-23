@@ -1,22 +1,20 @@
+'use client'
 import React from 'react'
 
 import { PlayedCard } from '../../types/gameTypes'
 import Card from './Card'
-
-interface CentralBoardProps {
-  remainingCards: number
-  playedCards: PlayedCard<'client'>[]
-}
 
 interface PlayedCardProps {
   playedCards?: PlayedCard<'client'>[]
 }
 
 interface DeckProps {
-  remainingCards: number
+  remainingCards?: number
 }
 
-const Deck = ({ remainingCards }: DeckProps) => {
+interface CentralBoardProps extends DeckProps, PlayedCardProps {}
+
+const Deck = ({ remainingCards = 5 }: DeckProps) => {
   return (
     <div id="deck" style={{ display: 'grid' }} className="p-2 p-md-4">
       {Array.from({ length: Math.min(remainingCards, 5) }, (_, index) => {

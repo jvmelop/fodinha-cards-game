@@ -4,10 +4,12 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: rgb(5, 8, 5);
 
   .game-header {
-    background-color: rgb(54, 147, 54);
+    background-color: #07270e;
     padding: 5px;
+    color: white;
   }
 
   .game-content {
@@ -15,6 +17,8 @@
     align-items: center;
     flex-direction: column;
     height: 100%;
+    gap: 16px;
+    padding: 16px 8px;
 
     .game-player-row,
     .game-board-row,
@@ -24,18 +28,20 @@
       width: 100%;
       justify-content: center;
       align-items: center;
+      background-color: #28a745;
+      border-radius: 8px;
     }
 
     .game-opponents-row {
-      background-color: red;
+      // background-color: red;
     }
 
     .game-board-row {
-      background-color: yellow;
+      // background-color: yellow;
     }
 
     .game-player-row {
-      background-color: blue;
+      // background-color: blue;
     }
   }
 }

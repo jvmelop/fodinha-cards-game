@@ -3,22 +3,23 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import useGame from '../hooks/useGame'
-import socket from '../socket'
-import { GameStateEnum } from '../types/gameTypes'
 import PlayerComponent from './subcomponent/PlayerComponent'
 import { Col, Container, Row } from 'react-bootstrap'
 import CentralBoard from './subcomponent/CentralBoard'
+import { GameStateEnum } from '../types/gameTypes'
 
 const CardGameBoard = () => {
-  const navigate = useNavigate()
-
-  const { gameState, updateGameState } = useGame()
-
+  const { gameState } = useGame()
   const { gameID } = useParams()
+  const navigate = useNavigate()
 
   const [playerNames, setPlayerNames] = useState<string[]>([])
 
-  console.log('gameState', gameState)
+  useEffect(() => {
+    if (gameState?.currentState === GameStateEnum.Creating) {
+      navigate(`/game/${gameID}`)
+    }
+  }, [gameState, navigate, gameID])
 
   useEffect(() => {
     if (!gameState) return setPlayerNames([])
@@ -27,26 +28,13 @@ const CardGameBoard = () => {
     setPlayerNames(names)
   }, [gameState])
 
-  useEffect(() => {
-    socket.on('updateGameState', ({ gameState }) => {
-      updateGameState(gameState)
-      if (gameState.currentState !== GameStateEnum.Creating) {
-        navigate(`/game/${gameID}`)
-      }
-    })
-
-    return () => {
-      socket.off('updateGameState')
-    }
-  })
-
   if (!gameState || gameID !== gameState.gameID) {
-    return <></>
+    return <>invalid</>
   }
 
-  const roundInfo = gameState.currentTurnInfo[gameState.currentTurn]
+  const roundInfo = gameState.currentTurnInfo[`round-${gameState.currentRound}`]
 
-  const orderedPlayers = gameState.opponents.sort((p1, p2) => p1.order - p2.order)
+  const orderedPlayers = gameState.opponents.sort((p1, p2) => p2.order - p1.order)
 
   return (
     <Container fluid className="game-container">
@@ -69,7 +57,7 @@ const CardGameBoard = () => {
           ))}
         </Row>
         <Row className="game-board-row">
-          <CentralBoard playedCards={roundInfo?.playedCards ?? []} remainingCards={20} />
+          <CentralBoard playedCards={roundInfo?.playedCards ?? []} />
         </Row>
         <Row className="game-player-row">
           <PlayerComponent

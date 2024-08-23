@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CopyToClipboard } from 'react-copy-to-clipboard'
@@ -7,51 +7,46 @@ import { Button, Container } from 'react-bootstrap'
 
 import socket from '../socket'
 import useGame from '../hooks/useGame'
-import { GameStateEnum } from '../types/gameTypes'
-
 import useToast from '../hooks/useToast'
+import { GameStateEnum } from '../types/gameTypes'
 
 const WaitingPage = () => {
   const navigate = useNavigate()
-
-  const { gameState, updateGameState, isOwner } = useGame()
-
+  const { toast } = useToast()
+  const { gameState, isOwner } = useGame()
   const { gameID } = useParams()
+
   const [playerNames, setPlayerNames] = useState<string[]>([])
   const [startEnabled, setStartEnabled] = useState(false)
   const [startLoading, setStartLoading] = useState(false)
 
-  const { toast } = useToast()
+  const leave = useCallback(() => {
+    socket.emit('leaveGameRoom', () => {})
+    navigate(`/`)
+  }, [navigate])
 
   useEffect(() => {
-    return () => {
-      if (!gameState) {
-        socket.emit('leaveGameRoom', () => {})
-        navigate(`/`)
+    if (gameState) {
+      if (gameState.currentState === GameStateEnum.Creating) {
+        const names = [gameState.player, ...gameState.opponents].sort((p1, p2) => p1.order - p2.order).map((p) => p.name)
+        setPlayerNames(names)
+      } else {
+        navigate(`/game/${gameID}`)
       }
+    } else {
+      leave()
     }
-  })
 
-  useEffect(() => {
-    if (!gameState) return setPlayerNames([])
-
-    const names = [gameState.player, ...gameState.opponents].sort((p1, p2) => p1.order - p2.order).map((p) => p.name)
-    setPlayerNames(names)
-  }, [gameState])
+    // return () => {
+    //   if (!gameState) leave()
+    // }
+  }, [gameState, gameID, leave, navigate])
 
   useEffect(() => {
     socket.on('canStartGame', ({ canStartGame }) => setStartEnabled(canStartGame))
-    socket.on('updateGameState', ({ gameState }) => {
-      updateGameState(gameState)
-      if (gameState.currentState !== GameStateEnum.Creating) {
-        navigate(`/game/${gameID}`)
-      }
-    })
 
     return () => {
       socket.off('canStartGame')
-      socket.off('updateGameState')
-      socket.off('gameClosed')
     }
   })
 
@@ -65,7 +60,7 @@ const WaitingPage = () => {
   }
 
   if (!gameState || gameID !== gameState.gameID) {
-    return <></>
+    return <>invalid</>
   }
 
   return (
