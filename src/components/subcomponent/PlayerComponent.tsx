@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { Row } from 'react-bootstrap'
+import { Button, Row } from 'react-bootstrap'
 
 import Card from './Card'
 import socket from '../../socket'
@@ -18,6 +18,7 @@ interface Props {
 const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer }: Props) => {
   const canClickCard = isPlayer && isTurn && currentState === GameStateEnum.PlayingCards
   const askGuess = isPlayer && isTurn && currentState === GameStateEnum.Guesses
+  const showReadyButton = currentState === GameStateEnum.TurnEnded
 
   const handleGuessSelection = (guessValue: number) => {
     if (askGuess) {
@@ -33,6 +34,10 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
     }
   }
 
+  const handleSetReady = () => {
+    socket.emit('playerReady')
+  }
+
   // console.log({ player: playerState.socketID, isPlayer, isTurn, currentState, canClickCard, askGuess })
 
   return (
@@ -42,6 +47,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
           {playerState.name} {isDealer ? '(DEALER)' : ''}
         </div>
         {askGuess && <GuessInput handleSubmit={handleGuessSelection} />}
+        {showReadyButton && <Button onClick={handleSetReady}>Pronto</Button>}
       </div>
       <Row className={`player-cards ${isPlayer ? 'player' : 'opponent'}`}>
         {playerState.cards.map((card, index) => (

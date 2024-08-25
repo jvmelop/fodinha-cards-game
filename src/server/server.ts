@@ -105,7 +105,7 @@ function getPlayerGame(socketID: string) {
   return games[gameID]!
 }
 
-async function broadcastGameUpdate(gameManager: GameManager, socketToIgnore?: string) {
+function broadcastGameUpdate(gameManager: GameManager, socketToIgnore?: string) {
   // if (idleDelay) {
   //   gameManager.arrPlayers.forEach((player) => {
   //     // if (socketToIgnore && player.socketID === socketToIgnore) return
@@ -144,8 +144,8 @@ async function removePlayerFromWaiting(gameManager: GameManager, socket: Socket<
     socket.leave(gameManager.gameID)
   }
 
-  // await broadcastGameUpdate(gameManager, socket.id) // socketToIgnore
-  await broadcastGameUpdate(gameManager)
+  broadcastGameUpdate(gameManager, socket.id)
+
   io.to(gameManager.ownerID).emit('canStartGame', { canStartGame: gameManager.canStartGame() })
 }
 
@@ -163,7 +163,7 @@ io.on('connection', (socket) => {
       games[gameID] = gameManager
       socket.join(gameID)
 
-      await broadcastGameUpdate(gameManager)
+      broadcastGameUpdate(gameManager)
 
       callback({ gameState: gameManager.getGameStateForPlayer(socket.id), success: true })
     } catch (error) {
@@ -274,9 +274,9 @@ io.on('connection', (socket) => {
       return
     }
 
-    gameManager.setPlayerReady(socket.id)
+    await gameManager.setPlayerReady(socket.id)
 
-    broadcastGameUpdate(gameManager)
+    await broadcastGameUpdate(gameManager)
   })
 
   // Event handler for when a socket disconnects

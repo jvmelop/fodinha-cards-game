@@ -28,7 +28,8 @@ export enum GameStateEnum {
   Creating = 'Creating',
   Guesses = 'Guesses',
   PlayingCards = 'PlayingCards',
-  ClosingTurn = 'ClosingTurn',
+  RoundEnded = 'RoundEnded',
+  TurnEnded = 'TurnEnded',
 }
 
 export type PlayedCard<S extends 'client' | 'server'> = {
