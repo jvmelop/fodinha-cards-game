@@ -94,6 +94,11 @@ export default class GameManager {
     return this.currentState === GameStateEnum.RoundEnded && this.arrPlayers.every((p) => p.cards.length === 0)
   }
 
+  private canEndGame() {
+    const playersAlive = this.arrPlayers.filter((p) => p.countInitialCards > 0).length
+    return this.currentState === GameStateEnum.RoundEnded && playersAlive === 1
+  }
+
   private async startNewTurn() {
     if (!this.canStartNewTurn()) throw new Error(`startNewTurn - Invalid game state (${this.currentState})`)
 
@@ -161,8 +166,6 @@ export default class GameManager {
     if (player.socketID !== this.waitedPlayerID)
       throw new Error(`setPlayerGuess - Player ${player.socketID} is not the active player, it's ${this.waitedPlayerID}`)
 
-    if (guessValue < 0 || guessValue > player.cards.length) throw new Error('setPlayerGuess - Invalid guess')
-
     player.initialGuess = guessValue
 
     if (this.canStartPlayingRounds()) {
@@ -198,7 +201,11 @@ export default class GameManager {
 
     if (isRoundFirstMove && this.currentRound > 1) {
       const lastRoundKey = `round-${this.currentRound - 1}`
-      this.waitedPlayerID = this.currentTurnInfo[lastRoundKey]!.winnerID
+      const winnerID = this.currentTurnInfo[lastRoundKey]!.winnerID
+      /**
+       * TO-DO: Make the player who started last round to start again
+       */
+      this.waitedPlayerID = winnerID === 'DRAW' ? this.waitedPlayerID : winnerID
     }
   }
 
@@ -225,6 +232,11 @@ export default class GameManager {
   }
 
   public async afterRoundEnded() {
+    if (this.canEndGame()) {
+      this.currentState = GameStateEnum.GameEnded
+      return
+    }
+
     if (this.canCloseTurn()) {
       this.currentState = GameStateEnum.TurnEnded
       return
@@ -292,7 +304,7 @@ export default class GameManager {
   }
 
   public async setPlayerReady(socketID: string) {
-    if (this.currentState !== GameStateEnum.TurnEnded)
+    if (this.currentState !== GameStateEnum.TurnEnded && this.currentState !== GameStateEnum.GameEnded)
       throw new Error(`setPlayerReady - Invalid game state ${GameStateEnum.TurnEnded}`)
 
     if (!this.players[socketID]) throw new Error(`setPlayerReady - Player ${socketID} not found`)
@@ -303,12 +315,17 @@ export default class GameManager {
 
     if (!allPlayersReady) return
 
-    await this.closeTurn()
+    if (this.currentState === GameStateEnum.TurnEnded) {
+      await this.startGame()
+      return
+    }
+
+    await this.removePlayerCardsToDeck()
 
     await this.startNewTurn()
   }
 
-  private async closeTurn() {
+  private async removePlayerCardsToDeck() {
     for (const player of this.arrPlayers) {
       const lostCards = Math.abs(player.initialGuess - player.roundsWon)
       player.countInitialCards -= lostCards
