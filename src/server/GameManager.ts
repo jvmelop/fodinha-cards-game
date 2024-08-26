@@ -181,16 +181,25 @@ export default class GameManager {
       throw new Error(`startNewRound - Invalid game state (${this.currentState})`)
 
     this.currentRound++
-    this.setWaitingForPlayerMove()
+
+    this.setWaitingForPlayerMove(true)
   }
 
-  private setWaitingForPlayerMove() {
+  private setWaitingForPlayerMove(isRoundFirstMove: boolean) {
     if (this.currentState !== GameStateEnum.PlayingCards)
       throw new Error(`setWaitingForPlayerMove - Invalid game state (${this.currentState})`)
 
     if (!this.waitedPlayerID) throw new Error('setWaitingForPlayerMove - No active player')
 
-    this.waitedPlayerID = this.getNextPlayer(this.waitedPlayerID).socketID
+    if ((isRoundFirstMove && this.currentRound === 1) || !isRoundFirstMove) {
+      this.waitedPlayerID = this.getNextPlayer(this.waitedPlayerID).socketID
+      return
+    }
+
+    if (isRoundFirstMove && this.currentRound > 1) {
+      const lastRoundKey = `round-${this.currentRound - 1}`
+      this.waitedPlayerID = this.currentTurnInfo[lastRoundKey]!.winnerID
+    }
   }
 
   public async setPlayerMove(socketID: string, secretID: string) {
@@ -211,7 +220,7 @@ export default class GameManager {
       return true
     }
 
-    this.setWaitingForPlayerMove()
+    this.setWaitingForPlayerMove(false)
     return false
   }
 
