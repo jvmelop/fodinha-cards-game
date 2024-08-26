@@ -18,7 +18,7 @@ interface Props {
 const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer }: Props) => {
   const canClickCard = isPlayer && isTurn && currentState === GameStateEnum.PlayingCards
   const askGuess = isPlayer && isTurn && currentState === GameStateEnum.Guesses
-  const showReadyButton = currentState === GameStateEnum.TurnEnded
+  const showReadyButton = isPlayer && currentState === GameStateEnum.TurnEnded && !playerState.readyForNewTurn
 
   const handleGuessSelection = (guessValue: number) => {
     if (askGuess) {

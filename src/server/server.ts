@@ -240,15 +240,15 @@ io.on('connection', (socket) => {
       return
     }
 
-    const allPlayersPlayed = await gameManager.setPlayerMove(socket.id, cardSecretID)
+    const roundEnded = await gameManager.setPlayerMove(socket.id, cardSecretID)
 
     broadcastGameUpdate(gameManager)
 
-    if (!allPlayersPlayed) return
+    if (!roundEnded) return
 
-    await delay(5000)
+    await delay(1) // 5000
 
-    await gameManager.endRound()
+    await gameManager.afterRoundEnded()
 
     broadcastGameUpdate(gameManager)
   })
@@ -276,7 +276,7 @@ io.on('connection', (socket) => {
 
     await gameManager.setPlayerReady(socket.id)
 
-    await broadcastGameUpdate(gameManager)
+    broadcastGameUpdate(gameManager)
   })
 
   // Event handler for when a socket disconnects

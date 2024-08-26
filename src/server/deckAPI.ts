@@ -11,6 +11,7 @@ const cards = [
   'AD', '2D', '3D', 'JD', 'QD', 'KD', 
   'AC', '2C', '3C', 'JC', 'QC', 'KC', 
   'AH', '2H', '3H', 'JH', 'QH', 'KH',
+  '7D', 'AS', '7H', '4C'
 ] as const
 /* eslint-enable prettier/prettier */
 
