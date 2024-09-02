@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { Button, Row } from 'react-bootstrap'
+import { Button } from 'react-bootstrap'
 
 import Card from './Card'
 import socket from '../../socket'
@@ -38,18 +38,18 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
     socket.emit('playerReady')
   }
 
-  // console.log({ player: playerState.socketID, isPlayer, isTurn, currentState, canClickCard, askGuess })
-
   return (
-    <div className={`player-container ${isPlayer ? 'flex-column-reverse' : ''}`}>
+    <div className={`player-container ${isPlayer ? 'player' : ''}`}>
       <div className="player-info">
-        <div>
-          {playerState.name} {isDealer ? '(DEALER)' : ''}
-        </div>
+        <span>Name: {playerState.name}</span>
+        {isDealer ? <div className="dealer">D</div> : ''}
+        <span>Life remaining: {playerState.countInitialCards}</span>
+        {playerState.initialGuess !== -1 && <span>Rounds to win: {playerState.initialGuess}</span>}
+        <span>Rounds won: {playerState.roundsWon}</span>
         {askGuess && <GuessInput handleSubmit={handleGuessSelection} />}
         {showReadyButton && <Button onClick={handleSetReady}>Pronto</Button>}
       </div>
-      <Row className={`player-cards ${isPlayer ? 'player' : 'opponent'}`}>
+      <div className={`player-cards ${isPlayer ? 'player' : 'opponent'}`}>
         {playerState.cards.map((card, index) => (
           <Card
             key={index}
@@ -59,7 +59,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
             enableHover={canClickCard}
           ></Card>
         ))}
-      </Row>
+      </div>
     </div>
   )
 }

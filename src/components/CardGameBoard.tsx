@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import useGame from '../hooks/useGame'
@@ -13,20 +13,11 @@ const CardGameBoard = () => {
   const { gameID } = useParams()
   const navigate = useNavigate()
 
-  const [playerNames, setPlayerNames] = useState<string[]>([])
-
   useEffect(() => {
     if (gameState?.currentState === GameStateEnum.Creating) {
       navigate(`/game/${gameID}`)
     }
   }, [gameState, navigate, gameID])
-
-  useEffect(() => {
-    if (!gameState) return setPlayerNames([])
-
-    const names = [gameState.player, ...gameState.opponents].sort((p1, p2) => p1.order - p2.order).map((p) => p.name)
-    setPlayerNames(names)
-  }, [gameState])
 
   if (!gameState || gameID !== gameState.gameID) {
     return <>invalid</>
@@ -36,12 +27,14 @@ const CardGameBoard = () => {
 
   const orderedPlayers = gameState.opponents.sort((p1, p2) => p2.order - p1.order)
 
+  let roundWinner = ''
+  if (gameState.currentState === GameStateEnum.RoundEnded) {
+    const winnerID = gameState.currentTurnInfo[`round-${gameState.currentRound}`]?.winnerID
+    if (winnerID) roundWinner = winnerID
+  }
+
   return (
     <Container fluid className="game-container">
-      <Row className="game-header">
-        <h1>Card Game Board! Room ID: {gameID}</h1>
-        <h2>Players in room: {playerNames.join(', ')}</h2>
-      </Row>
       <Col className="game-content">
         <Row className="game-opponents-row">
           {orderedPlayers.map((opponent) => (
@@ -60,6 +53,13 @@ const CardGameBoard = () => {
           <CentralBoard playedCards={roundInfo?.playedCards ?? []} />
         </Row>
         <Row className="game-player-row">
+          <Col className="game-info">
+            <span>Card Game Board! </span>
+            <span>Room ID: {gameID}</span>
+            <span>Players in room: {gameState.opponents.length + 1}</span>
+            <span>State: {gameState.currentState}</span>
+            <span>Round Winner: {roundWinner}</span>
+          </Col>
           <PlayerComponent
             playerState={gameState.player}
             isPlayer={true}

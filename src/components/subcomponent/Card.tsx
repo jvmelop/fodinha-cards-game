@@ -40,6 +40,9 @@ const Card = ({
 
   initialPosition()
 
+  const alt =
+    cardImage === 'https://deckofcardsapi.com/static/img/back.png' ? '*' : cardImage.split('/').slice(-1)[0]!.split('.')[0]
+
   return (
     <div className="card-container" id={cardID}>
       <AnimatePresence mode="wait">
@@ -52,7 +55,7 @@ const Card = ({
         >
           <motion.div whileHover={enableHover ? { scale: 1.0, translateY: '-10px', cursor: 'pointer' } : {}}>
             <div onClick={onClick}>
-              <motion.img src={cardImage} style={{ width: '100px', height: '100%', scale: 'cover' }} />
+              <motion.img src={cardImage} style={{ width: '100px', height: '100%', scale: 'cover' }} alt={alt} />
             </div>
           </motion.div>
         </motion.div>
