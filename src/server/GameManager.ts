@@ -326,14 +326,9 @@ export default class GameManager {
 
     if (!allPlayersReady) return
 
-    if (this.currentState === GameStateEnum.TurnEnded) {
-      await this.startGame()
-      return
-    }
-
     await this.removePlayerCardsToDeck()
 
-    await this.startNewTurn()
+    this.currentState === GameStateEnum.TurnEnded ? await this.startGame() : await this.startNewTurn()
   }
 
   private async removePlayerCardsToDeck() {

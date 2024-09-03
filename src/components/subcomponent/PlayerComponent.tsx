@@ -40,6 +40,8 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
 
   const lostCards = Math.abs(playerState.roundsWon - playerState.initialGuess)
 
+  const playerString = isPlayer ? 'player' : 'opponent'
+
   return (
     <div className={`player-container ${isPlayer ? 'player' : ''}`}>
       <div className="player-info">
@@ -56,11 +58,11 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
           {showReadyButton && <Button onClick={handleSetReady}>Pronto</Button>}
         </div>
       </div>
-      <div className={`player-cards ${isPlayer ? 'player' : 'opponent'}`}>
+      <div className={`player-cards ${playerString}`}>
         {playerState.cards.map((card, index) => (
           <Card
             key={index}
-            cardID={card.secretID}
+            cardID={`${playerString}|${playerState.socketID}|${card.secretID}`}
             cardCode={card.cardCode}
             onClick={() => isPlayer && handleCardSelection(card.secretID)}
             enableHover={canClickCard}

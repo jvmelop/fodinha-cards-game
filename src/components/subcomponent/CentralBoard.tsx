@@ -3,6 +3,7 @@ import React from 'react'
 
 import { PlayedCard } from '../../types/gameTypes'
 import Card from './Card'
+import { Col, Row } from 'react-bootstrap'
 
 interface PlayedCardProps {
   playedCards?: PlayedCard<'client'>[]
@@ -16,7 +17,7 @@ interface CentralBoardProps extends DeckProps, PlayedCardProps {}
 
 const Deck = ({ remainingCards = 5 }: DeckProps) => {
   return (
-    <div id="deck" style={{ display: 'grid' }} className="p-2 p-md-4">
+    <Col id="deck" style={{ display: 'grid' }} className="p-2 p-md-4">
       {Array.from({ length: Math.min(remainingCards, 5) }, (_, index) => {
         const offset = 0.3 * index
         return (
@@ -35,29 +36,32 @@ const Deck = ({ remainingCards = 5 }: DeckProps) => {
           </div>
         )
       })}
-    </div>
+    </Col>
   )
 }
 
 const PlayedCards = ({ playedCards }: PlayedCardProps) => {
   return (
-    <div id="played-cards">
+    <Col id="played-cards">
       {(playedCards || []).map((playedCard, index) => (
         <div className="player-card-container" key={index}>
           <span>{playedCard.player.name}</span>
-          <Card cardID={playedCard.card.secretID} cardCode={playedCard.card.cardCode}></Card>
+          <Card
+            cardID={`board|${playedCard.card.secretID}|${playedCard.card.secretID}`}
+            cardCode={playedCard.card.cardCode}
+          ></Card>
         </div>
       ))}
-    </div>
+    </Col>
   )
 }
 
 const CentralBoard = ({ playedCards }: CentralBoardProps) => {
   return (
-    <div id="central-board-container">
+    <Row id="central-board-container">
       <PlayedCards playedCards={playedCards} />
       <Deck remainingCards={20} />
-    </div>
+    </Row>
   )
 }
 
