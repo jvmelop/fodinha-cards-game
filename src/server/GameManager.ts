@@ -1,4 +1,4 @@
-import deckAPI from './deckAPI'
+import deck from './deck'
 import {
   Player,
   GameStateEnum,
@@ -65,7 +65,7 @@ export default class GameManager {
   public async startGame() {
     if (this.arrPlayers.length < 2) throw new Error('GameManager - At least two players are required')
 
-    this.deckID = (await deckAPI.newShuffledDeck()).deck_id
+    this.deckID = (await deck.newShuffledDeck()).deck_id
     await this.startNewTurn()
   }
 
@@ -109,9 +109,9 @@ export default class GameManager {
     this.currentTurnInfo = {}
 
     for (const player of this.arrPlayers) {
-      player.cards = await deckAPI
+      player.cards = deck
         .drawCards(this.deckID, player.countInitialCards)
-        .then(({ cards }): Card[] => cards.map((card, index) => ({ ...card, secretID: `card-${index + 1}` })))
+        .cards.map((card, index) => ({ ...card, secretID: `card-${index + 1}` }))
       player.initialGuess = -1
       player.roundsWon = 0
       player.readyForNewTurn = false
@@ -334,7 +334,7 @@ export default class GameManager {
     const arrTurnsInfo: CurrentTurnRoundInfo<'server'>[] = Object.values(this.currentTurnInfo)
     const allCards = arrTurnsInfo.flatMap((r) => (r ? Object.keys(r?.playedCards) : []))
 
-    await deckAPI.returnCardsToDeck(this.deckID, allCards)
+    await deck.returnCardsToDeck(this.deckID, allCards)
   }
 
   public getGameStateForPlayer(socketID: string): Omit<GameStateForPlayer, 'idle'> {
@@ -349,7 +349,7 @@ export default class GameManager {
 
       const playedCards: PlayedCard<'client'>[] = roundInfo.playedCards.map(({ card, player }) => ({
         player,
-        card: { secretID: card.secretID, image: card.image },
+        card: { secretID: card.secretID, cardCode: card.code },
       }))
 
       currentTurnInfo[turnKey] = {
@@ -375,7 +375,7 @@ export default class GameManager {
   playerToClientSide(p: Player, self: boolean): PlayerClientSide {
     return {
       ...p,
-      cards: p.cards.map((c) => (self ? { secretID: c.secretID, image: c.image } : { secretID: c.secretID })),
+      cards: p.cards.map((c) => (self ? { secretID: c.secretID, cardCode: c.code } : { secretID: c.secretID })),
     }
   }
 }

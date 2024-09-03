@@ -52,7 +52,7 @@ const CardGameBoard = () => {
         <Row className="game-board-row">
           <CentralBoard playedCards={roundInfo?.playedCards ?? []} />
         </Row>
-        <Row className="game-player-row">
+        <Row className="game-player-row flex-nowrap">
           <Col className="game-info">
             <span>Card Game Board! </span>
             <span>Room ID: {gameID}</span>
@@ -60,13 +60,15 @@ const CardGameBoard = () => {
             <span>State: {gameState.currentState}</span>
             <span>Round Winner: {roundWinner}</span>
           </Col>
-          <PlayerComponent
-            playerState={gameState.player}
-            isPlayer={true}
-            currentState={gameState.currentState}
-            isTurn={gameState.waitedPlayerID === gameState.player.socketID}
-            isDealer={gameState.dealerID === gameState.player.socketID}
-          ></PlayerComponent>
+          <Col className="h-100">
+            <PlayerComponent
+              playerState={gameState.player}
+              isPlayer={true}
+              currentState={gameState.currentState}
+              isTurn={gameState.waitedPlayerID === gameState.player.socketID}
+              isDealer={gameState.dealerID === gameState.player.socketID}
+            ></PlayerComponent>
+          </Col>
         </Row>
       </Col>
     </Container>

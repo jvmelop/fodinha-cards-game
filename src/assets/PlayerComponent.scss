@@ -9,20 +9,20 @@
   gap: 15px;
   background-color: green;
   border-radius: 15px;
+  flex: 1;
 
   .player-info {
     display: flex;
     flex-direction: column;
     height: 100%;
     width: 50%;
+    min-width: 165px;
     max-width: 200px;
     font-size: 20px;
     background-color: rgba(255, 255, 255, 0.3);
     justify-content: flex-start;
-    text-align: flex-start;
     align-items: flex-start;
     border-radius: 8px;
-    padding: 5px;
     flex-grow: 1;
     color: white;
     position: relative;

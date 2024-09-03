@@ -1,4 +1,4 @@
-import { CardAPI } from './deckAPITypes'
+import { CardAPI } from './deckTypes'
 
 export interface Card extends CardAPI {
   secretID: string
@@ -6,7 +6,7 @@ export interface Card extends CardAPI {
 
 export interface CardClientSide {
   secretID: string
-  image?: string
+  cardCode?: string
 }
 
 export interface Player {

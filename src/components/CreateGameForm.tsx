@@ -6,7 +6,6 @@ import { Container, Form, Button, Row, Col } from 'react-bootstrap'
 
 import HowToPlay from './subcomponent/HowToPlay'
 import socket from '../socket'
-
 import useToast from '../hooks/useToast'
 
 const CreateGameForm = () => {

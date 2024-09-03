@@ -11,7 +11,7 @@ interface GameContext {
 const GameContext = createContext<GameContext>({} as GameContext)
 
 export function GameProvider({ children }: React.PropsWithChildren) {
-  const [gameState, setGameState] = useState<GameStateForPlayer | null>(testGameState)
+  const [gameState, setGameState] = useState<GameStateForPlayer | null>(null)
 
   const isOwner = !!gameState && gameState.ownerID === gameState.player.socketID
 
@@ -48,23 +48,23 @@ const testGameState: GameStateForPlayer = {
     countInitialCards: 5,
     cards: [
       {
-        image: 'https://deckofcardsapi.com/static/img/QH.png',
+        cardCode: 'QH',
         secretID: 'card-1',
       },
       {
-        image: 'https://deckofcardsapi.com/static/img/aceDiamonds.png',
+        cardCode: 'AD',
         secretID: 'card-2',
       },
       {
-        image: 'https://deckofcardsapi.com/static/img/AH.png',
+        cardCode: 'AH',
         secretID: 'card-3',
       },
       {
-        image: 'https://deckofcardsapi.com/static/img/KS.png',
+        cardCode: 'KS',
         secretID: 'card-4',
       },
       {
-        image: 'https://deckofcardsapi.com/static/img/JD.png',
+        cardCode: 'JD',
         secretID: 'card-5',
       },
     ],
@@ -114,11 +114,11 @@ const testGameState: GameStateForPlayer = {
     '1': {
       playedCards: [
         {
-          card: { secretID: 'card-1', image: 'https://deckofcardsapi.com/static/img/AS.png' },
+          card: { secretID: 'card-1', cardCode: 'AS' },
           player: { socketID: 'xdhADjd6LuJYwpW_AAAX', name: 'John' },
         },
         {
-          card: { secretID: 'card-1', image: 'https://deckofcardsapi.com/static/img/AS.png' },
+          card: { secretID: 'card-2', cardCode: '3C' },
           player: { socketID: 'geFAEZww6Tw48QsWAAAZ-1', name: 'mark' },
         },
       ],

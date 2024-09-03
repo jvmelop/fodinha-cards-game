@@ -45,7 +45,7 @@ const PlayedCards = ({ playedCards }: PlayedCardProps) => {
       {(playedCards || []).map((playedCard, index) => (
         <div className="player-card-container" key={index}>
           <span>{playedCard.player.name}</span>
-          <Card cardID={playedCard.card.secretID} cardImage={playedCard.card.image}></Card>
+          <Card cardID={playedCard.card.secretID} cardCode={playedCard.card.cardCode}></Card>
         </div>
       ))}
     </div>

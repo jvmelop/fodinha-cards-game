@@ -38,6 +38,8 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
     socket.emit('playerReady')
   }
 
+  const lostCards = Math.abs(playerState.roundsWon - playerState.initialGuess)
+
   return (
     <div className={`player-container ${isPlayer ? 'player' : ''}`}>
       <div className="player-info">
@@ -46,15 +48,19 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
         <span>Life remaining: {playerState.countInitialCards}</span>
         {playerState.initialGuess !== -1 && <span>Rounds to win: {playerState.initialGuess}</span>}
         <span>Rounds won: {playerState.roundsWon}</span>
-        {askGuess && <GuessInput handleSubmit={handleGuessSelection} />}
-        {showReadyButton && <Button onClick={handleSetReady}>Pronto</Button>}
+        <span></span>
+        {showReadyButton && <span style={lostCards ? { fontWeight: 'bold', color: 'red' } : {}}>Lost cards: {lostCards}</span>}
+        <div className="d-flex mt-auto">
+          {askGuess && <GuessInput handleSubmit={handleGuessSelection} />}
+          {showReadyButton && <Button onClick={handleSetReady}>Pronto</Button>}
+        </div>
       </div>
       <div className={`player-cards ${isPlayer ? 'player' : 'opponent'}`}>
         {playerState.cards.map((card, index) => (
           <Card
             key={index}
             cardID={card.secretID}
-            cardImage={card.image}
+            cardCode={card.cardCode}
             onClick={() => isPlayer && handleCardSelection(card.secretID)}
             enableHover={canClickCard}
           ></Card>

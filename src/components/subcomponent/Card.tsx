@@ -6,7 +6,7 @@ type Animation = { opacity?: 0 }
 
 interface CardProps {
   cardID: string
-  cardImage?: string
+  cardCode?: string
   exitAnimation?: Animation
   onClick?: () => void
   animateFrom?: string
@@ -16,7 +16,7 @@ interface CardProps {
 
 const Card = ({
   cardID,
-  cardImage = 'https://deckofcardsapi.com/static/img/back.png',
+  cardCode = '',
   exitAnimation = {},
   onClick = () => {},
   animateFrom = 'deck',
@@ -40,8 +40,10 @@ const Card = ({
 
   initialPosition()
 
-  const alt =
-    cardImage === 'https://deckofcardsapi.com/static/img/back.png' ? '*' : cardImage.split('/').slice(-1)[0]!.split('.')[0]
+  const alt = cardCode ? '*' : cardCode.split('/').slice(-1)[0]!.split('.')[0]
+
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const imagePath = require(`./../../assets/images/cards/${cardCode || 'back'}.png`)
 
   return (
     <div className="card-container" id={cardID}>
@@ -55,7 +57,7 @@ const Card = ({
         >
           <motion.div whileHover={enableHover ? { scale: 1.0, translateY: '-10px', cursor: 'pointer' } : {}}>
             <div onClick={onClick}>
-              <motion.img src={cardImage} style={{ width: '100px', height: '100%', scale: 'cover' }} alt={alt} />
+              <motion.img src={imagePath} style={{ width: '100px', height: '100%', scale: 'cover' }} alt={alt} />
             </div>
           </motion.div>
         </motion.div>

@@ -11,7 +11,7 @@ const GuessInput = ({ handleSubmit }: Props) => {
 
   return (
     <div className="guess-input-container">
-      <span>How many hands you gonna do this round?</span>
+      <span>Set your target</span>
       <input
         className="w-100 h-100"
         type="number"
