@@ -41,6 +41,7 @@ export type PlayedCard<S extends 'client' | 'server'> = {
 export type CurrentTurnRoundInfo<S extends 'server' | 'client'> = {
   playedCards: PlayedCard<S>[]
   winnerID: string | null
+  starterID: string
 } | null
 
 export type CurrentTurnInfo<S extends 'server' | 'client'> = Record<string, CurrentTurnRoundInfo<S>>

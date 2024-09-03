@@ -194,19 +194,28 @@ export default class GameManager {
 
     if (!this.waitedPlayerID) throw new Error('setWaitingForPlayerMove - No active player')
 
-    if ((isRoundFirstMove && this.currentRound === 1) || !isRoundFirstMove) {
-      this.waitedPlayerID = this.getNextPlayer(this.waitedPlayerID).socketID
+    // Se for o primeiro movimento do primeiro round, quem começa é depois do dealer
+    if (isRoundFirstMove && this.currentRound === 1) {
+      this.waitedPlayerID = this.getNextPlayer(this.dealerID).socketID
+      console.log({ isRoundFirstMove, currRound: this.currentRound, waited: this.waitedPlayerID })
       return
     }
 
+    // Se for o primeiro movimento de outro round, então quem começa é o vencedor da última
+    // OU, se teve empate, quem começou na última
     if (isRoundFirstMove && this.currentRound > 1) {
       const lastRoundKey = `round-${this.currentRound - 1}`
-      const winnerID = this.currentTurnInfo[lastRoundKey]!.winnerID
-      /**
-       * TO-DO: Make the player who started last round to start again
-       */
-      this.waitedPlayerID = winnerID === 'DRAW' ? this.waitedPlayerID : winnerID
+      const lastRoundInfo = this.currentTurnInfo[lastRoundKey]!
+
+      this.waitedPlayerID = lastRoundInfo.winnerID === 'DRAW' ? lastRoundInfo.starterID : lastRoundInfo.winnerID
+      console.log({ isRoundFirstMove, currRound: this.currentRound, waited: this.waitedPlayerID })
+      return
     }
+
+    // Se não for o primeiro movimento, quem joga é quem vem depois do último que jogou
+    // if (!isRoundFirstMove)
+    this.waitedPlayerID = this.getNextPlayer(this.waitedPlayerID).socketID
+    console.log({ isRoundFirstMove, currRound: this.currentRound, waited: this.waitedPlayerID })
   }
 
   public async setPlayerMove(socketID: string, secretID: string) {
@@ -254,7 +263,9 @@ export default class GameManager {
 
     const roundKey = `round-${this.currentRound}` as keyof CurrentTurnInfo<'server'>
 
-    if (!this.currentTurnInfo[roundKey]) this.currentTurnInfo[roundKey] = { playedCards: [], winnerID: null }
+    if (!this.currentTurnInfo[roundKey]) {
+      this.currentTurnInfo[roundKey] = { playedCards: [], winnerID: null, starterID: player.socketID }
+    }
 
     this.currentTurnInfo[roundKey]!.playedCards.push({ card, player: { socketID: player.socketID, name: player.name } })
   }
@@ -353,7 +364,7 @@ export default class GameManager {
       }))
 
       currentTurnInfo[turnKey] = {
-        winnerID: roundInfo.winnerID,
+        ...roundInfo,
         playedCards,
       }
     }

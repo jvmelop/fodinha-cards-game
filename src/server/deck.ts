@@ -13,77 +13,64 @@ const cardCodes = [
 const cardMapFunction = (code: string): CardAPI => {
   return {
     code,
-    image: `./public/images/cards/${code}.svg`,
-    images: {
-      png: `https://deckofcardsapi.com/static/img/${code}.png`,
-      svg: `https://deckofcardsapi.com/static/img/${code}.svg`,
-    },
     value: code.charAt(0),
     suit: code.charAt(1),
   }
 }
 
-const decks: Record<string, string[]> = {}
+class CardDeck {
+  private decks: Map<string, string[]> = new Map()
 
-export default {
-  newShuffledDeck(): NewShuffleResponse {
-    const shuffledCards = shuffleDeck([...cardCodes])
+  private shuffleDeck(deck: string[]): string[] {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      const aux = deck[i]!
+      deck[i] = deck[j]!
+      deck[j] = aux
+    }
+    return deck
+  }
 
-    const deckId = String(Date.now())
-    decks[deckId] = shuffledCards
+  public newShuffledDeck(): NewShuffleResponse {
+    const deckID = this.generateDeckID()
+    const shuffledDeck = this.shuffleDeck([...cardCodes])
+    this.decks.set(deckID, shuffledDeck)
 
     return {
       success: true,
-      deck_id: deckId,
+      deck_id: deckID,
       shuffled: true,
-      remaining: 34,
+      remaining: shuffledDeck.length,
     }
-  },
+  }
 
-  drawCards(deckID: string, count: number): DrawCardsResponse {
-    const shuffledCards = decks[deckID]
-
-    if (!shuffledCards)
-      return {
-        success: false,
-        deck_id: deckID,
-        cards: [],
-        remaining: NaN,
-      }
-
-    const drawnCards = shuffledCards.splice(0, count)
-
-    decks[deckID] = shuffleDeck(shuffledCards)
+  public drawCards(deckID: string, count: number): DrawCardsResponse {
+    const deck = this.decks.get(deckID)
+    if (!deck || deck.length < count) {
+      throw new Error('Not enough cards in the deck or invalid deck ID')
+    }
+    const drawnCards = deck.splice(0, count)
 
     return {
       success: true,
       deck_id: deckID,
       cards: drawnCards.map(cardMapFunction),
-      remaining: shuffledCards.length,
+      remaining: deck.length,
     }
-  },
-
-  returnCardsToDeck(deckID: string, cards: string[]): void {
-    const shuffledCards = decks[deckID]
-
-    if (!shuffledCards) throw new Error('Deck Id does not exists')
-
-    shuffledCards.push(...cards)
-
-    decks[deckID] = shuffleDeck(shuffledCards)
-  },
-}
-
-function shuffleDeck(deckToShuffle: string[]): string[] {
-  const shuffledCards: string[] = []
-
-  while (true) {
-    const shuffledCodes = shuffledCards.map((code) => code)
-    const remainingCards = deckToShuffle.filter((code) => !shuffledCodes.includes(code))
-    const randomIndex = Math.floor(Math.random() * remainingCards.length)
-    shuffledCards.push(remainingCards[randomIndex]!)
-
-    if (shuffledCards.length === deckToShuffle.length) break
   }
-  return shuffledCards
+
+  public returnCardsToDeck(deckID: string, cards: string[]): void {
+    const deck = this.decks.get(deckID)
+    if (!deck) {
+      throw new Error('Invalid deck ID')
+    }
+    deck.push(...cards)
+    this.decks.set(deckID, this.shuffleDeck(deck))
+  }
+
+  private generateDeckID(): string {
+    return Math.random().toString(36).substr(2, 9)
+  }
 }
+
+export default new CardDeck()

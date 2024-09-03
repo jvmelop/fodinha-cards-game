@@ -43,6 +43,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
   return (
     <div className={`player-container ${isPlayer ? 'player' : ''}`}>
       <div className="player-info">
+        <span>ID: {playerState.socketID}</span>
         <span>Name: {playerState.name}</span>
         {isDealer ? <div className="dealer">D</div> : ''}
         <span>Life remaining: {playerState.countInitialCards}</span>

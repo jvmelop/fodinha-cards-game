@@ -123,6 +123,7 @@ const testGameState: GameStateForPlayer = {
         },
       ],
       winnerID: null,
+      starterID: 'xdhADjd6LuJYwpW_AAAX',
     },
   },
 }

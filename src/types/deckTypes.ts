@@ -7,11 +7,6 @@ export interface NewShuffleResponse {
 
 export interface CardAPI {
   code: string
-  image: string
-  images: {
-    svg: string
-    png: string
-  }
   value: string
   suit: string
 }
