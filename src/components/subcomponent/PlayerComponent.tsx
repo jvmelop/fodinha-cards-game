@@ -6,6 +6,7 @@ import Card from './Card'
 import socket from '../../socket'
 import { GameStateEnum, PlayerClientSide } from '../../types/gameTypes'
 import GuessInput from './GuessInput'
+import useGame from '../../hooks/useGame'
 
 interface Props {
   playerState: PlayerClientSide
@@ -16,6 +17,8 @@ interface Props {
 }
 
 const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer }: Props) => {
+  const { getPlayerNameAndColor } = useGame()
+
   const canClickCard = isPlayer && isTurn && currentState === GameStateEnum.PlayingCards
   const askGuess = isPlayer && isTurn && currentState === GameStateEnum.Guesses
   const showReadyButton = isPlayer && currentState === GameStateEnum.TurnEnded && !playerState.readyForNewTurn
@@ -42,10 +45,11 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
 
   const playerString = isPlayer ? 'player' : 'opponent'
 
+  const outlineColor = getPlayerNameAndColor(playerState.socketID).color
+
   return (
-    <div className={`player-container ${isPlayer ? 'player' : ''}`}>
+    <div className={`player-container ${isPlayer ? 'player' : ''} ${isTurn ? 'turn' : ''}`} style={{ outlineColor }}>
       <div className="player-info">
-        <span>ID: {playerState.socketID}</span>
         <span>Name: {playerState.name}</span>
         {isDealer ? <div className="dealer">D</div> : ''}
         <span>Life remaining: {playerState.countInitialCards}</span>

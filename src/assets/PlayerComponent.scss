@@ -7,9 +7,15 @@
   justify-content: center;
   padding: 15px;
   gap: 15px;
-  background-color: green;
+  background-color: #002400;
   border-radius: 15px;
   flex: 1;
+  outline-width: 5px;
+  outline-style: solid;
+
+  &.turn{
+    animation: growShineBorder 1s infinite ease-in-out;
+  }
 
   .player-info {
     display: flex;
@@ -69,5 +75,24 @@
     .player-info {
       max-width: 300px;
     }
+  }
+}
+
+
+@keyframes growShineBorder {
+  0% {
+    outline-width: 5px;
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    background-color: #002400;
+  }
+  50% {
+    outline-width: 10px;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 1);
+    background-color: #005200;
+  }
+  100% {
+    outline-width: 5px;
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    background-color: #002400;
   }
 }

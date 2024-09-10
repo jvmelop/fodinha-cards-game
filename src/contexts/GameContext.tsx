@@ -6,9 +6,12 @@ import socket from '../socket'
 interface GameContext {
   gameState: GameStateForPlayer | null
   isOwner: boolean
+  getPlayerNameAndColor: (socketID: string) => { color: string; name: string }
 }
 
 const GameContext = createContext<GameContext>({} as GameContext)
+
+const colors = ['#ff0000', '#0dcaf0', 'orange', 'magenta']
 
 export function GameProvider({ children }: React.PropsWithChildren) {
   const [gameState, setGameState] = useState<GameStateForPlayer | null>(null)
@@ -26,11 +29,24 @@ export function GameProvider({ children }: React.PropsWithChildren) {
     }
   })
 
+  function getPlayerNameAndColor(socketID: string) {
+    if (!gameState) return { color: '', name: '' }
+
+    const players = [...gameState.opponents, gameState.player].sort((p1, p2) => p1.order - p2.order)
+
+    const index = players.findIndex((player) => player.socketID === socketID)
+
+    if (index === -1) return { color: '', name: '' }
+
+    return { color: colors[index]!, name: players[index]!.name }
+  }
+
   return (
     <GameContext.Provider
       value={{
         gameState,
         isOwner,
+        getPlayerNameAndColor,
       }}
     >
       {children}
@@ -118,11 +134,33 @@ const testGameState: GameStateForPlayer = {
           player: { socketID: 'xdhADjd6LuJYwpW_AAAX', name: 'John' },
         },
         {
-          card: { secretID: 'card-2', cardCode: '3C' },
+          card: { secretID: 'card-2', cardCode: 'KD' },
+          player: { socketID: 'geFAEZww6Tw48QsWAAAZ-1', name: 'mark' },
+        },
+        {
+          card: { secretID: 'card-3', cardCode: 'QS' },
+          player: { socketID: 'geFAEZww6Tw48QsWAAAZ-2', name: 'elias' },
+        },
+        {
+          card: { secretID: 'card-3', cardCode: '2C' },
+          player: { socketID: 'geFAEZww6Tw48QsWAAAZ-3', name: 'terry' },
+        },
+      ],
+      winnerID: 'xdhADjd6LuJYwpW_AAAX',
+      starterID: 'xdhADjd6LuJYwpW_AAAX',
+    },
+    '2': {
+      playedCards: [
+        {
+          card: { secretID: 'card-1', cardCode: '2C' },
+          player: { socketID: 'xdhADjd6LuJYwpW_AAAX', name: 'John' },
+        },
+        {
+          card: { secretID: 'card-2', cardCode: '3H' },
           player: { socketID: 'geFAEZww6Tw48QsWAAAZ-1', name: 'mark' },
         },
       ],
-      winnerID: null,
+      winnerID: 'geFAEZww6Tw48QsWAAAZ-3',
       starterID: 'xdhADjd6LuJYwpW_AAAX',
     },
   },

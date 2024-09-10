@@ -5,12 +5,12 @@
   display: flex;
   flex-direction: column;
   background-color: rgb(5, 8, 5);
+  font-size: 18px;
 
   .game-info {
     background-color: #07270e;
     padding: 5px;
     color: white;
-    font-size: 20px;
     display: flex; 
     flex-direction: column;
     align-items: flex-start;
@@ -29,6 +29,9 @@
     height: 100%;
     gap: 16px;
     padding: 16px 8px;
+    background-color: #1cad1c;
+    border-radius: 8px;
+    margin: 15px;
 
     .game-player-row,
     .game-board-row,
@@ -38,9 +41,6 @@
       width: 100%;
       justify-content: center;
       align-items: center;
-      background-color: #28a745;
-      border-radius: 8px;
-      padding: 15px;
     }
 
     .game-opponents-row {
@@ -78,34 +78,13 @@
 .card-exit-active {
   opacity: 0;
   transform: scale(0.9);
-  transition:
-    opacity 300ms,
-    transform 300ms;
+  transition: opacity 300ms, transform 300ms;
 }
 
 .hover-effect:hover {
-  transform: translateY(
-    -15px
-  ); /* Apply the desired hover effect, e.g., translateY, scale, etc. */
-  /* Add any other styles for the hover effect */
+  transform: translateY(-15px);
 }
 
-/* CSS for Your Turn */
-.your-turn {
-  font-size: 20px;
-  background-color: #28a745; /* Green background color */
-  color: #fff; /* White text color */
-  height: auto;
-  border-radius: 10px;
-}
-
-/* CSS for Opponent's Turn */
-.opponent-turn {
-  font-size: 20px;
-  background-color: #dc3545; /* Red background color */
-  color: #fff; /* White text color */
-  border-radius: 10px;
-}
 
 /* Add the score-animation class for the animation */
 .score-animation {

@@ -1,21 +1,59 @@
 'use client'
 import React from 'react'
 
-import { PlayedCard } from '../../types/gameTypes'
 import Card from './Card'
 import { Col, Row } from 'react-bootstrap'
+import MiniPlayedCard from './MiniPlayedCard'
+import useGame from '../../hooks/useGame'
 
-interface PlayedCardProps {
-  playedCards?: PlayedCard<'client'>[]
+const InfoPanel = () => {
+  const { gameState, getPlayerNameAndColor } = useGame()
+  const turnInfo = gameState?.currentTurnInfo
+
+  return (
+    <div id="info-panel">
+      <div className="info-panel-row">
+        <div className="info-panel-col-1">Round</div>
+        <div className="info-panel-col-2">Played Cards</div>
+        <div className="info-panel-col-3">Winner</div>
+      </div>
+      {turnInfo &&
+        Object.entries(turnInfo).map(([roundKey, roundInfo]) => {
+          if (!roundInfo) return <></>
+
+          const roundNumber = Number(roundKey.split('-')[1])
+          const winner =
+            roundInfo.winnerID === null
+              ? null
+              : roundInfo.winnerID === 'DRAW'
+                ? { color: 'black', name: 'DRAW' }
+                : getPlayerNameAndColor(roundInfo.winnerID)
+
+          return (
+            <div key={roundKey} className="info-panel-row">
+              <div>{roundNumber}</div>
+              <div className="round-played-cards">
+                {roundInfo.playedCards.map((playedCard, i) => {
+                  if (!playedCard.card.cardCode) return <></>
+
+                  return <MiniPlayedCard key={i} cardCode={playedCard.card.cardCode} socketID={playedCard.player.socketID} />
+                })}
+              </div>
+              {winner && (
+                <div className="round-winner" style={{ backgroundColor: winner.color }}>
+                  {winner.name}
+                </div>
+              )}
+            </div>
+          )
+        })}
+    </div>
+  )
 }
 
-interface DeckProps {
-  remainingCards?: number
-}
+const Deck = () => {
+  const remainingCards = 20
 
-interface CentralBoardProps extends DeckProps, PlayedCardProps {}
-
-const Deck = ({ remainingCards = 5 }: DeckProps) => {
   return (
     <Col id="deck" style={{ display: 'grid' }} className="p-2 p-md-4">
       {Array.from({ length: Math.min(remainingCards, 5) }, (_, index) => {
@@ -40,7 +78,11 @@ const Deck = ({ remainingCards = 5 }: DeckProps) => {
   )
 }
 
-const PlayedCards = ({ playedCards }: PlayedCardProps) => {
+const PlayedCards = () => {
+  const gameState = useGame().gameState
+  const roundInfo = gameState?.currentTurnInfo[`round-${gameState.currentRound}`]
+  const playedCards = roundInfo?.playedCards ?? []
+
   return (
     <Col id="played-cards">
       {(playedCards || []).map((playedCard, index) => (
@@ -56,11 +98,12 @@ const PlayedCards = ({ playedCards }: PlayedCardProps) => {
   )
 }
 
-const CentralBoard = ({ playedCards }: CentralBoardProps) => {
+const CentralBoard = () => {
   return (
     <Row id="central-board-container">
-      <PlayedCards playedCards={playedCards} />
-      <Deck remainingCards={20} />
+      <InfoPanel />
+      <PlayedCards />
+      <Deck />
     </Row>
   )
 }

@@ -23,8 +23,6 @@ const CardGameBoard = () => {
     return <>invalid</>
   }
 
-  const roundInfo = gameState.currentTurnInfo[`round-${gameState.currentRound}`]
-
   const orderedPlayers = gameState.opponents.sort((p1, p2) => p2.order - p1.order)
 
   let roundWinner = ''
@@ -50,7 +48,7 @@ const CardGameBoard = () => {
           ))}
         </Row>
         <Row className="game-board-row">
-          <CentralBoard playedCards={roundInfo?.playedCards ?? []} />
+          <CentralBoard />
         </Row>
         <Row className="game-player-row flex-nowrap">
           <Col className="game-info">
@@ -58,7 +56,7 @@ const CardGameBoard = () => {
             <span>Room ID: {gameID}</span>
             <span>Players in room: {gameState.opponents.length + 1}</span>
             <span>State: {gameState.currentState}</span>
-            <span>Round Winner: {roundWinner}</span>
+            {roundWinner && <span>Round Winner: {roundWinner}</span>}
           </Col>
           <Col className="h-100">
             <PlayerComponent
