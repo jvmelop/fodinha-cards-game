@@ -5,9 +5,10 @@ import Card from './Card'
 import { Col, Row } from 'react-bootstrap'
 import MiniPlayedCard from './MiniPlayedCard'
 import useGame from '../../hooks/useGame'
+import PlayerName from './PlayerName'
 
 const InfoPanel = () => {
-  const { gameState, getPlayerNameAndColor } = useGame()
+  const { gameState } = useGame()
   const turnInfo = gameState?.currentTurnInfo
 
   return (
@@ -22,12 +23,6 @@ const InfoPanel = () => {
           if (!roundInfo) return <></>
 
           const roundNumber = Number(roundKey.split('-')[1])
-          const winner =
-            roundInfo.winnerID === null
-              ? null
-              : roundInfo.winnerID === 'DRAW'
-                ? { color: 'black', name: 'DRAW' }
-                : getPlayerNameAndColor(roundInfo.winnerID)
 
           return (
             <div key={roundKey} className="info-panel-row">
@@ -39,11 +34,7 @@ const InfoPanel = () => {
                   return <MiniPlayedCard key={i} cardCode={playedCard.card.cardCode} socketID={playedCard.player.socketID} />
                 })}
               </div>
-              {winner && (
-                <div className="round-winner" style={{ backgroundColor: winner.color }}>
-                  {winner.name}
-                </div>
-              )}
+              {roundInfo.winnerID && <PlayerName socketID={roundInfo.winnerID} draw={true} />}
             </div>
           )
         })}
@@ -87,7 +78,7 @@ const PlayedCards = () => {
     <Col id="played-cards">
       {(playedCards || []).map((playedCard, index) => (
         <div className="player-card-container" key={index}>
-          <span>{playedCard.player.name}</span>
+          <PlayerName socketID={playedCard.player.socketID} />
           <Card
             cardID={`board|${playedCard.card.secretID}|${playedCard.card.secretID}`}
             cardCode={playedCard.card.cardCode}

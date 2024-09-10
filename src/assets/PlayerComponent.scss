@@ -24,8 +24,7 @@
     width: 50%;
     min-width: 165px;
     max-width: 200px;
-    font-size: 20px;
-    background-color: rgba(255, 255, 255, 0.3);
+    background-color: rgba(255, 255, 255, 0.4);
     justify-content: flex-start;
     align-items: flex-start;
     border-radius: 8px;
@@ -44,6 +43,16 @@
       position: absolute;
       top: 8px;
       right: 8px;
+    }
+
+    .lost-cards {
+      font-weight: bold;
+      color: #f42;
+      background-color: white;
+      padding: 5px;
+      border-radius: 10px;
+      line-height: 20px;
+      margin-top: 5px;
     }
   }
   

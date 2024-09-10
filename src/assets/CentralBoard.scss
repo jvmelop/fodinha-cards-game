@@ -42,12 +42,6 @@
         display: flex;
         gap: 5px;
       }
-        
-      .round-winner {
-        border-radius: 5px;
-        padding: 2px 4px;
-        font-weight: 500;
-      }
     }
   }
   
@@ -57,11 +51,15 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: 15px;
 
     .player-card-container {
       display: flex;
       flex-direction: column;
       width: fit-content;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
     }
   }
 

@@ -246,7 +246,7 @@ io.on('connection', (socket) => {
 
     if (!roundEnded) return
 
-    await delay(1) // 5000
+    await delay(3000)
 
     await gameManager.afterRoundEnded()
 

@@ -25,12 +25,6 @@ const CardGameBoard = () => {
 
   const orderedPlayers = gameState.opponents.sort((p1, p2) => p2.order - p1.order)
 
-  let roundWinner = ''
-  if (gameState.currentState === GameStateEnum.RoundEnded) {
-    const winnerID = gameState.currentTurnInfo[`round-${gameState.currentRound}`]?.winnerID
-    if (winnerID) roundWinner = winnerID
-  }
-
   return (
     <Container fluid className="game-container">
       <Col className="game-content">
@@ -55,8 +49,8 @@ const CardGameBoard = () => {
             <span>Card Game Board! </span>
             <span>Room ID: {gameID}</span>
             <span>Players in room: {gameState.opponents.length + 1}</span>
+            <span>Turn #{gameState.currentTurn}</span>
             <span>State: {gameState.currentState}</span>
-            {roundWinner && <span>Round Winner: {roundWinner}</span>}
           </Col>
           <Col className="h-100">
             <PlayerComponent
