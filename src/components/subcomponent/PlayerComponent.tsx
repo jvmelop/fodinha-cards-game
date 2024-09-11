@@ -24,6 +24,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
   const askGuess = isPlayer && isTurn && currentState === GameStateEnum.Guesses
   const showReadyButton = isPlayer && currentState === GameStateEnum.TurnEnded && !playerState.readyForNewTurn
   const showLostCards = currentState === GameStateEnum.TurnEnded && !playerState.readyForNewTurn
+  const activeClass = isTurn && (currentState === GameStateEnum.Guesses || currentState === GameStateEnum.PlayingCards)
 
   const handleGuessSelection = (guessValue: number) => askGuess && socket.emit('playerGuess', { guessValue })
 
@@ -38,10 +39,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
   const outlineColor = getPlayerNameAndColor(playerState.socketID).color
 
   return (
-    <div
-      className={`player-container ${isPlayer ? 'player' : ''} ${isTurn && (canClickCard || askGuess) ? 'turn' : ''}`}
-      style={{ outlineColor }}
-    >
+    <div className={`player-container ${isPlayer ? 'player' : ''} ${activeClass ? 'turn' : ''}`} style={{ outlineColor }}>
       <div className="player-info">
         <span>
           Name: <PlayerName socketID={playerState.socketID} />

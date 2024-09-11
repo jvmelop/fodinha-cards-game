@@ -6,7 +6,6 @@ import {
   CurrentTurnRoundInfo,
   GameStateForPlayer,
   PlayerClientSide,
-  Card,
   PlayedCard,
 } from '../types/gameTypes'
 
@@ -132,8 +131,6 @@ export default class GameManager {
     const playerIndex = this.arrPlayers.findIndex((p) => p.socketID === socketID)
 
     if (playerIndex === -1) {
-      console.log(this.arrPlayers, socketID)
-      console.trace()
       throw new Error(`getNextPlayer - Player ${socketID} not found`)
     }
 
@@ -148,6 +145,16 @@ export default class GameManager {
     }
 
     return this.arrPlayers[nextPlayerIndex]!
+  }
+
+  private getPlayerIfAvailableOrNext(socketID: string): Player {
+    const player = this.players[socketID]
+
+    if (!player) throw new Error(`getPlayerIfAvailableOrNext - Player ${socketID} not found`)
+
+    if (!player.cards.length) return this.getNextPlayer(socketID)
+
+    return player
   }
 
   private setWaitingForPlayerGuess() {
@@ -197,7 +204,6 @@ export default class GameManager {
     // Se for o primeiro movimento do primeiro round, quem começa é depois do dealer
     if (isRoundFirstMove && this.currentRound === 1) {
       this.waitedPlayerID = this.getNextPlayer(this.dealerID).socketID
-      console.log({ isRoundFirstMove, currRound: this.currentRound, waited: this.waitedPlayerID })
       return
     }
 
@@ -207,15 +213,15 @@ export default class GameManager {
       const lastRoundKey = `round-${this.currentRound - 1}`
       const lastRoundInfo = this.currentTurnInfo[lastRoundKey]!
 
-      this.waitedPlayerID = lastRoundInfo.winnerID === 'DRAW' ? lastRoundInfo.starterID : lastRoundInfo.winnerID
-      console.log({ isRoundFirstMove, currRound: this.currentRound, waited: this.waitedPlayerID })
+      const playerID = lastRoundInfo.winnerID === 'DRAW' ? lastRoundInfo.starterID : lastRoundInfo.winnerID!
+      this.waitedPlayerID = this.getPlayerIfAvailableOrNext(playerID).socketID
       return
     }
 
     // Se não for o primeiro movimento, quem joga é quem vem depois do último que jogou
-    // if (!isRoundFirstMove)
-    this.waitedPlayerID = this.getNextPlayer(this.waitedPlayerID).socketID
-    console.log({ isRoundFirstMove, currRound: this.currentRound, waited: this.waitedPlayerID })
+
+    const playerID = this.getNextPlayer(this.waitedPlayerID).socketID
+    this.waitedPlayerID = this.getPlayerIfAvailableOrNext(playerID).socketID
   }
 
   public async setPlayerMove(socketID: string, secretID: string) {
