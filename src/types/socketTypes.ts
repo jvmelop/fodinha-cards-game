@@ -7,7 +7,7 @@ type LeaveGameRoomResponse = { success: true } | { error: Error; success: false 
 export interface ServerToClientEvents {
   updateGameState: (data: { gameState: GameStateForPlayer }) => void
   canStartGame: (data: { canStartGame: boolean }) => void
-  gameClosed: (data: { message: string }) => void
+  gameClosed: (data: { message: string; gameState: GameStateForPlayer }) => void
   gameStarted: () => void
 }
 
