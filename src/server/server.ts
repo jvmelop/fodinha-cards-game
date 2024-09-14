@@ -1,4 +1,5 @@
 import express from 'express'
+import path from 'path'
 import cors from 'cors'
 import http from 'http'
 import crypto from 'crypto'
@@ -20,81 +21,43 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
 })
 
 // Serve the static files from the React app
-// app.use(express.static(path.join(__dirname, '../build')));
+app.use(express.static(path.join(__dirname, '../../build')))
 
-// app.use(express.static('build', {
-//   setHeaders: (res, path) => {
-//     if (path.endsWith('.js')) {
-//       res.setHeader('Content-Type', 'application/javascript');
-//     }
-//   }
-// }));
+app.use(
+  express.static('build', {
+    setHeaders: (res, path) => {
+      if (path.endsWith('.js')) {
+        res.setHeader('Content-Type', 'application/javascript')
+      }
+    },
+  }),
+)
 
 // Define a route that serves static JS files
-// app.use('/static/js', express.static(path.join(__dirname, '../build/static/js'), {
-//   setHeaders: function (res, path) {
-//     if (path.endsWith('.js')) {
-//       res.setHeader('Content-Type', 'application/javascript');
-//     }
-//   }
-// }));
+app.use(
+  '/static/js',
+  express.static(path.join(__dirname, '../../build/static/js'), {
+    setHeaders: function (res, path) {
+      if (path.endsWith('.js')) {
+        res.setHeader('Content-Type', 'application/javascript')
+      }
+    },
+  }),
+)
 
 // Define a route that serves the index.html file
 // __dirname : It will resolve to your project folder
-// app.get('/*', function (req, res) {
-//   res.sendFile(path.join(__dirname, '../../frontend/build', 'index.html'));
-// });
+app.get('/*', function (req, res) {
+  res.sendFile(path.join(__dirname, '../../build', 'index.html'))
+})
 
 // Catch-all route that serves the index.html file for any other routes
-// app.get('*', function (req, res) {
-//   res.sendFile(path.join(__dirname, '../../build', 'index.html'));
-// });
+app.get('*', function (req, res) {
+  res.sendFile(path.join(__dirname, '../../build', 'index.html'))
+})
 
 // Delays code by a specified amount (in milliseconds)
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
-// Sends two updates of game state to each client; an ongoing game state (for animation) and then the final complete game state
-// const sendUpdate = async (
-//   gameID: string,
-//   deckID: string,
-//   gameState: GameState,
-//   ongoingGameState: GameState,
-//   ongoingBoardState: GameState,
-// ) => {
-//   const { completeGameState, winnerID } = await updateGameState(gameID, deckID, ongoingGameState, ongoingBoardState)
-
-//   games[gameID] = {
-//     ...completeGameState,
-//     currentTurnIndex: gameState.turnOrder.indexOf(winnerID),
-//   }
-
-//   io.to(gameID).emit('getGameStateResponse', {
-//     gameState: {
-//       ...ongoingGameState,
-//       currentTurnIndex: gameState.turnOrder.indexOf(winnerID),
-//     },
-//     success: true,
-//   })
-
-//   io.to(gameID).emit('getGameStateResponse', {
-//     gameState: {
-//       ...completeGameState,
-//       currentTurnIndex: gameState.turnOrder.indexOf(winnerID),
-//     },
-//     success: true,
-//   })
-
-//   // Check if all players have empty hands and emit event for winning state if applicable
-//   if (Object.values(completeGameState.players).every((player) => player.hand?.every((card) => card == null))) {
-//     io.to(gameID).emit('getWinningStateResponse', {
-//       gameState: {
-//         ...completeGameState,
-//         currentTurnIndex: gameState.turnOrder.indexOf(winnerID),
-//       },
-//       success: true,
-//     })
-//   }
-// }
 
 const games: Record<string, GameManager> = {}
 const socketToGameMap: Record<string, string> = {}
