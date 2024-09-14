@@ -35,7 +35,7 @@ const CardGameBoard = () => {
                 playerState={opponent}
                 isPlayer={false}
                 currentState={gameState.currentState}
-                isTurn={gameState.waitedPlayerID === opponent.socketID}
+                isPlayerTurn={gameState.waitedPlayerID === opponent.socketID}
                 isDealer={gameState.dealerID === opponent.socketID}
               ></PlayerComponent>
             </Col>
@@ -57,7 +57,7 @@ const CardGameBoard = () => {
               playerState={gameState.player}
               isPlayer={true}
               currentState={gameState.currentState}
-              isTurn={gameState.waitedPlayerID === gameState.player.socketID}
+              isPlayerTurn={gameState.waitedPlayerID === gameState.player.socketID}
               isDealer={gameState.dealerID === gameState.player.socketID}
             ></PlayerComponent>
           </Col>

@@ -121,11 +121,12 @@ const testGameState: GameStateForPlayer = {
       readyForNewTurn: true,
     },
   ],
+  gameWinnerID: 'xdhADjd6LuJYwpW_AAAX',
   dealerID: 'xdhADjd6LuJYwpW_AAAX',
   waitedPlayerID: 'xdhADjd6LuJYwpW_AAAX',
   currentRound: 0,
   currentTurn: 1,
-  currentState: GameStateEnum.PlayingCards,
+  currentState: GameStateEnum.GameEnded,
   currentTurnInfo: {
     '1': {
       playedCards: [

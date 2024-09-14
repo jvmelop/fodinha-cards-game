@@ -13,18 +13,20 @@ interface Props {
   playerState: PlayerClientSide
   currentState: GameStateEnum
   isPlayer: boolean
-  isTurn: boolean
+  isPlayerTurn: boolean
   isDealer: boolean
 }
 
-const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer }: Props) => {
+const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, isDealer }: Props) => {
   const { getPlayerNameAndColor } = useGame()
 
-  const canClickCard = isPlayer && isTurn && currentState === GameStateEnum.PlayingCards
-  const askGuess = isPlayer && isTurn && currentState === GameStateEnum.Guesses
-  const showReadyButton = isPlayer && currentState === GameStateEnum.TurnEnded && !playerState.readyForNewTurn
-  const showLostCards = currentState === GameStateEnum.TurnEnded && !playerState.readyForNewTurn
-  const activeClass = isTurn && (currentState === GameStateEnum.Guesses || currentState === GameStateEnum.PlayingCards)
+  const turnEnded = currentState === GameStateEnum.TurnEnded || currentState === GameStateEnum.GameEnded
+
+  const canClickCard = isPlayer && isPlayerTurn && currentState === GameStateEnum.PlayingCards
+  const askGuess = isPlayer && isPlayerTurn && currentState === GameStateEnum.Guesses
+
+  const activeClass = isPlayerTurn && (currentState === GameStateEnum.Guesses || currentState === GameStateEnum.PlayingCards)
+  const showReadyButton = isPlayer && turnEnded && !playerState.readyForNewTurn
 
   const handleGuessSelection = (guessValue: number) => askGuess && socket.emit('playerGuess', { guessValue })
 
@@ -33,6 +35,9 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
   const handleSetReady = () => socket.emit('playerReady')
 
   const lostCards = Math.abs(playerState.roundsWon - playerState.initialGuess)
+
+  const cardsHadBefore = playerState.countInitialCards + lostCards
+  const showCardsHadBefore = turnEnded && cardsHadBefore !== playerState.countInitialCards
 
   const playerString = isPlayer ? 'player' : 'opponent'
 
@@ -45,11 +50,13 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isTurn, isDealer
           Name: <PlayerName socketID={playerState.socketID} />
         </span>
         {isDealer ? <div className="dealer">D</div> : ''}
-        <span>Life remaining: {playerState.countInitialCards}</span>
-        {playerState.initialGuess !== -1 && <span>Rounds to win: {playerState.initialGuess}</span>}
+        <span>
+          Life remaining: {showCardsHadBefore ? `${cardsHadBefore} →` : ''} {Math.max(playerState.countInitialCards, 0)}
+        </span>
+        {<span>Rounds to win: {playerState.initialGuess === -1 ? '...' : playerState.initialGuess}</span>}
         <span>Rounds won: {playerState.roundsWon}</span>
         <span></span>
-        {showLostCards && <span className={'lost-cards'}>Lost cards: {lostCards}</span>}
+        {turnEnded && <span className={'lost-cards'}>Lost cards: {Math.min(lostCards, 5)}</span>}
         <div className="d-flex mt-auto">
           {askGuess && <GuessInput handleSubmit={handleGuessSelection} />}
           {showReadyButton && <Button onClick={handleSetReady}>Ready</Button>}

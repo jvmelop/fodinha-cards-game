@@ -14,7 +14,7 @@
     padding: 15px;
     min-height: 150px;
 
-    .player-name {
+    .player-name-item {
       display: flex;
       gap: 15px;
       font-size: 20px;
@@ -40,16 +40,11 @@
     border: 1px solid #ddd;
     border-radius: 10px;
     display: flex;
+    cursor: pointer;
 
-    text {
-      padding: 10px;
-      font-size: 10px;
-      color: #555;
-      border: none;
-      outline: none;
-    }
-    button {
-      margin-left: 5px;
+    svg {
+      width: 24px;
+      margin-left: 10px;
     }
   }
 

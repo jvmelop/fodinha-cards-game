@@ -2,13 +2,13 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate, useParams } from 'react-router-dom'
-import { CopyToClipboard } from 'react-copy-to-clipboard'
 import { Button, Container } from 'react-bootstrap'
 
 import socket from '../socket'
 import useGame from '../hooks/useGame'
 import useToast from '../hooks/useToast'
 import { GameStateEnum } from '../types/gameTypes'
+import CopyIcon from './subcomponent/svg/CopyIcon'
 
 const WaitingPage = () => {
   const navigate = useNavigate()
@@ -36,10 +36,6 @@ const WaitingPage = () => {
     } else {
       leave()
     }
-
-    // return () => {
-    //   if (!gameState) leave()
-    // }
   }, [gameState, gameID, leave, navigate])
 
   useEffect(() => {
@@ -56,7 +52,8 @@ const WaitingPage = () => {
   }
 
   const handleCopy = () => {
-    toast('Game Code copied!', 'success', 5000)
+    navigator.clipboard.writeText(`${gameID}`)
+    toast(`Game Code ${gameID} copied!`, 'success', 5000)
   }
 
   if (!gameState || gameID !== gameState.gameID) {
@@ -69,7 +66,7 @@ const WaitingPage = () => {
         <h2 className="mt-md-3 ms-2 me-2 mb-2">PLAYERS IN ROOM</h2>
         <div className="player-names-container">
           {playerNames.map((name, index) => (
-            <div key={index} className="player-name">
+            <div key={index} className="player-name-item">
               <span>{index + 1}.</span>
               <strong>{name}</strong>
               {index === 0 ? '👑' : ''}
@@ -89,13 +86,8 @@ const WaitingPage = () => {
             </div>
           </div>
         </div>
-        <div className="copy-text">
-          <div className="text">Game Code: {gameID}</div>
-          <CopyToClipboard text={`${gameID}`} onCopy={handleCopy}>
-            <button>
-              <i className="fa fa-clone"></i>
-            </button>
-          </CopyToClipboard>
+        <div className="copy-text" onClick={handleCopy}>
+          Game Code: {gameID} <CopyIcon />
         </div>
         <p className="mt-4 mt-md-3 ms-2 me-2">Share the above code with your friends so they can join your game!</p>
         {isOwner && (

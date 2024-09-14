@@ -6,6 +6,7 @@ import { Col, Row } from 'react-bootstrap'
 import MiniPlayedCard from './MiniPlayedCard'
 import useGame from '../../hooks/useGame'
 import PlayerName from './PlayerName'
+import { GameStateEnum } from '../../types/gameTypes'
 
 const InfoPanel = () => {
   const { gameState } = useGame()
@@ -90,10 +91,18 @@ const PlayedCards = () => {
 }
 
 const CentralBoard = () => {
+  const { gameState } = useGame()
+
   return (
     <Row id="central-board-container">
       <InfoPanel />
-      <PlayedCards />
+      {gameState?.gameWinnerID && gameState?.currentState === GameStateEnum.GameEnded ? (
+        <div id="winner-text">
+          WINNER 👑 <PlayerName socketID={gameState.gameWinnerID} />
+        </div>
+      ) : (
+        <PlayedCards />
+      )}
       <Deck />
     </Row>
   )

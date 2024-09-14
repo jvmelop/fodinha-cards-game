@@ -57,4 +57,5 @@ export interface GameStateForPlayer {
   currentTurn: number
   currentState: GameStateEnum
   currentTurnInfo: CurrentTurnInfo<'client'>
+  gameWinnerID: string | null
 }

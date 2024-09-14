@@ -17,6 +17,7 @@ export default class GameManager {
   private currentRound = 0
   private currentTurn = 0
   private currentState: GameStateEnum = GameStateEnum.Creating
+  private gameWinnerID: string | null = null
 
   private currentTurnInfo: CurrentTurnInfo<'server'> = {} as const
 
@@ -64,14 +65,20 @@ export default class GameManager {
   public async startGame() {
     if (this.arrPlayers.length < 2) throw new Error('GameManager - At least two players are required')
 
-    this.deckID = (await deck.newShuffledDeck()).deck_id
+    this.deckID = deck.newShuffledDeck().deck_id
+    this.gameWinnerID = null
+    this.currentRound = 0
+    this.currentTurn = 0
+
     await this.startNewTurn()
   }
 
   private canStartNewTurn() {
+    const allReady = this.arrPlayers.every((p) => p.readyForNewTurn)
     return (
       this.currentState === GameStateEnum.Creating ||
-      (this.currentState === GameStateEnum.TurnEnded && this.arrPlayers.every((p) => p.readyForNewTurn))
+      (this.currentState === GameStateEnum.TurnEnded && allReady) ||
+      (this.currentState === GameStateEnum.GameEnded && allReady)
     )
   }
 
@@ -93,9 +100,12 @@ export default class GameManager {
     return this.currentState === GameStateEnum.RoundEnded && this.arrPlayers.every((p) => p.cards.length === 0)
   }
 
-  private canEndGame() {
-    const playersAlive = this.arrPlayers.filter((p) => p.countInitialCards > 0).length
-    return this.currentState === GameStateEnum.RoundEnded && playersAlive === 1
+  private hasGameEnded() {
+    const playersAlive = this.arrPlayers.filter((p) => p.countInitialCards > 0)
+    if (this.currentState === GameStateEnum.RoundEnded && playersAlive.length === 1) {
+      return { ended: true, winnerID: playersAlive[0]!.socketID } as const
+    }
+    return { ended: false, winnerID: null } as const
   }
 
   private async startNewTurn() {
@@ -108,6 +118,7 @@ export default class GameManager {
     this.currentTurnInfo = {}
 
     for (const player of this.arrPlayers) {
+      player.countInitialCards = 5
       player.cards = deck
         .drawCards(this.deckID, player.countInitialCards)
         .cards.map((card, index) => ({ ...card, secretID: `card-${index + 1}` }))
@@ -247,18 +258,23 @@ export default class GameManager {
   }
 
   public async afterRoundEnded() {
-    if (this.canEndGame()) {
+    if (!this.canCloseTurn()) {
+      this.currentState = GameStateEnum.PlayingCards
+      this.startNewRound()
+      return
+    }
+
+    await this.removePlayerCardsToDeck()
+
+    const { ended, winnerID } = this.hasGameEnded()
+
+    if (ended) {
       this.currentState = GameStateEnum.GameEnded
+      this.gameWinnerID = winnerID
       return
     }
 
-    if (this.canCloseTurn()) {
-      this.currentState = GameStateEnum.TurnEnded
-      return
-    }
-
-    this.currentState = GameStateEnum.PlayingCards
-    this.startNewRound()
+    this.currentState = GameStateEnum.TurnEnded
   }
 
   private playCard(player: Player, secretID: string) {
@@ -332,9 +348,7 @@ export default class GameManager {
 
     if (!allPlayersReady) return
 
-    await this.removePlayerCardsToDeck()
-
-    this.currentState === GameStateEnum.TurnEnded ? await this.startGame() : await this.startNewTurn()
+    this.currentState === GameStateEnum.GameEnded ? await this.startGame() : await this.startNewTurn()
   }
 
   private async removePlayerCardsToDeck() {
@@ -381,6 +395,7 @@ export default class GameManager {
       currentTurn: this.currentTurn,
       currentState: this.currentState,
       currentTurnInfo,
+      gameWinnerID: this.gameWinnerID,
     }
   }
 

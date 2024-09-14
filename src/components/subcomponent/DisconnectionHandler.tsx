@@ -11,7 +11,6 @@ const DisconnectionHandler = () => {
 
   useEffect(() => {
     socket.on('gameClosed', ({ message }) => {
-      console.log('gameClosed', message)
       toast(message, 'error', 5000)
 
       setTimeout(() => {

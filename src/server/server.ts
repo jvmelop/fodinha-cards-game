@@ -1,9 +1,9 @@
 import express from 'express'
 import cors from 'cors'
-import http /* { get } */ from 'http'
+import http from 'http'
 import crypto from 'crypto'
 import bodyParser from 'body-parser'
-import { Server, Socket } from 'socket.io'
+import { Server } from 'socket.io'
 import GameManager from './GameManager'
 import { ClientToServerEvents, ServerToClientEvents } from '../types/socketTypes'
 
@@ -294,8 +294,6 @@ io.on('connection', (socket) => {
       console.log(`Socket ${socket.id} disconnected.`)
     } catch (error) {
       killGame(error as Error)
-    } finally {
-      console.log('games:', Object.keys(games).join(', '))
     }
   })
 
@@ -308,6 +306,9 @@ io.on('connection', (socket) => {
       message: err.message,
       gameState: gameManager.getGameStateForPlayer(socket.id),
     })
+
+    console.log('\nERROR! Game', gameManager.gameID)
+    console.error(err)
   }
 
   async function removePlayerFromWaiting(gameManager: GameManager) {
