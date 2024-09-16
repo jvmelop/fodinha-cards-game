@@ -38,13 +38,16 @@ export type PlayedCard<S extends 'client' | 'server'> = {
   player: { socketID: string; name: string }
 }
 
-export type CurrentTurnRoundInfo<S extends 'server' | 'client'> = {
+export type TurnRoundInfo<S extends 'server' | 'client'> = {
   playedCards: PlayedCard<S>[]
   winnerID: string | null
   starterID: string
 } | null
 
-export type CurrentTurnInfo<S extends 'server' | 'client'> = Record<string, CurrentTurnRoundInfo<S>>
+export type TurnInfo<S extends 'server' | 'client'> = {
+  powerCard: S extends 'server' ? CardAPI : string
+  rounds: Record<string, TurnRoundInfo<S>>
+}
 
 export interface GameStateForPlayer {
   gameID: string
@@ -56,6 +59,6 @@ export interface GameStateForPlayer {
   currentRound: number
   currentTurn: number
   currentState: GameStateEnum
-  currentTurnInfo: CurrentTurnInfo<'client'>
+  currentTurnInfo: TurnInfo<'client'>
   gameWinnerID: string | null
 }

@@ -20,7 +20,7 @@ export function GameProvider({ children }: React.PropsWithChildren) {
 
   useEffect(() => {
     socket.on('updateGameState', ({ gameState }) => {
-      console.log('updateGameState', gameState)
+      // console.log('updateGameState', gameState) // FOR DEV
       setGameState(gameState)
     })
 
@@ -121,48 +121,51 @@ const testGameState: GameStateForPlayer = {
       readyForNewTurn: true,
     },
   ],
-  gameWinnerID: 'xdhADjd6LuJYwpW_AAAX',
+  gameWinnerID: null,
   dealerID: 'xdhADjd6LuJYwpW_AAAX',
   waitedPlayerID: 'xdhADjd6LuJYwpW_AAAX',
   currentRound: 0,
   currentTurn: 1,
-  currentState: GameStateEnum.GameEnded,
+  currentState: GameStateEnum.Guesses,
   currentTurnInfo: {
-    '1': {
-      playedCards: [
-        {
-          card: { secretID: 'card-1', cardCode: 'AS' },
-          player: { socketID: 'xdhADjd6LuJYwpW_AAAX', name: 'John' },
-        },
-        {
-          card: { secretID: 'card-2', cardCode: 'KD' },
-          player: { socketID: 'geFAEZww6Tw48QsWAAAZ-1', name: 'mark' },
-        },
-        {
-          card: { secretID: 'card-3', cardCode: 'QS' },
-          player: { socketID: 'geFAEZww6Tw48QsWAAAZ-2', name: 'elias' },
-        },
-        {
-          card: { secretID: 'card-3', cardCode: '2C' },
-          player: { socketID: 'geFAEZww6Tw48QsWAAAZ-3', name: 'terry' },
-        },
-      ],
-      winnerID: 'xdhADjd6LuJYwpW_AAAX',
-      starterID: 'xdhADjd6LuJYwpW_AAAX',
-    },
-    '2': {
-      playedCards: [
-        {
-          card: { secretID: 'card-1', cardCode: '2C' },
-          player: { socketID: 'xdhADjd6LuJYwpW_AAAX', name: 'John' },
-        },
-        {
-          card: { secretID: 'card-2', cardCode: '3H' },
-          player: { socketID: 'geFAEZww6Tw48QsWAAAZ-1', name: 'mark' },
-        },
-      ],
-      winnerID: 'geFAEZww6Tw48QsWAAAZ-3',
-      starterID: 'xdhADjd6LuJYwpW_AAAX',
+    powerCard: 'JD',
+    rounds: {
+      '1': {
+        playedCards: [
+          {
+            card: { secretID: 'card-1', cardCode: 'AS' },
+            player: { socketID: 'xdhADjd6LuJYwpW_AAAX', name: 'John' },
+          },
+          {
+            card: { secretID: 'card-2', cardCode: 'KD' },
+            player: { socketID: 'geFAEZww6Tw48QsWAAAZ-1', name: 'mark' },
+          },
+          {
+            card: { secretID: 'card-3', cardCode: 'QS' },
+            player: { socketID: 'geFAEZww6Tw48QsWAAAZ-2', name: 'elias' },
+          },
+          {
+            card: { secretID: 'card-3', cardCode: '2C' },
+            player: { socketID: 'geFAEZww6Tw48QsWAAAZ-3', name: 'terry' },
+          },
+        ],
+        winnerID: 'xdhADjd6LuJYwpW_AAAX',
+        starterID: 'xdhADjd6LuJYwpW_AAAX',
+      },
+      '2': {
+        playedCards: [
+          {
+            card: { secretID: 'card-1', cardCode: '2C' },
+            player: { socketID: 'xdhADjd6LuJYwpW_AAAX', name: 'John' },
+          },
+          {
+            card: { secretID: 'card-2', cardCode: '3H' },
+            player: { socketID: 'geFAEZww6Tw48QsWAAAZ-1', name: 'mark' },
+          },
+        ],
+        winnerID: 'geFAEZww6Tw48QsWAAAZ-3',
+        starterID: 'xdhADjd6LuJYwpW_AAAX',
+      },
     },
   },
 }

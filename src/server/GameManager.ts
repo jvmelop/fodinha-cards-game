@@ -1,16 +1,9 @@
-import deck from './deck'
-import {
-  Player,
-  GameStateEnum,
-  CurrentTurnInfo,
-  CurrentTurnRoundInfo,
-  GameStateForPlayer,
-  PlayerClientSide,
-  PlayedCard,
-} from '../types/gameTypes'
+import CardDeck, { cardValues } from './deck'
+import { Player, GameStateEnum, TurnInfo, GameStateForPlayer, PlayerClientSide, PlayedCard } from '../types/gameTypes'
+import { CardAPI } from '../types/deckTypes'
 
 export default class GameManager {
-  private deckID = ''
+  private deck = new CardDeck()
   private readonly players: Record<string, Player> = {}
   private dealerID = '' // Will be set on startGame()
   private waitedPlayerID: string | null = null
@@ -19,7 +12,7 @@ export default class GameManager {
   private currentState: GameStateEnum = GameStateEnum.Creating
   private gameWinnerID: string | null = null
 
-  private currentTurnInfo: CurrentTurnInfo<'server'> = {} as const
+  private currentTurnInfo: TurnInfo<'server'> = { rounds: {}, powerCard: { code: '', suit: '', value: '' } } as const
 
   constructor(
     public gameID: string,
@@ -65,12 +58,17 @@ export default class GameManager {
   public async startGame() {
     if (this.arrPlayers.length < 2) throw new Error('GameManager - At least two players are required')
 
-    this.deckID = deck.newShuffledDeck().deck_id
+    const lastGameWinner = this.gameWinnerID
+
     this.gameWinnerID = null
     this.currentRound = 0
     this.currentTurn = 0
 
-    await this.startNewTurn()
+    for (const player of this.arrPlayers) {
+      player.countInitialCards = 5
+    }
+
+    await this.startNewTurn(lastGameWinner)
   }
 
   private canStartNewTurn() {
@@ -108,33 +106,41 @@ export default class GameManager {
     return { ended: false, winnerID: null } as const
   }
 
-  private async startNewTurn() {
+  private async startNewTurn(lastGameWinner: string | null = null) {
     if (!this.canStartNewTurn()) throw new Error(`startNewTurn - Invalid game state (${this.currentState})`)
 
     this.currentState = GameStateEnum.Guesses
 
+    this.deck = new CardDeck()
+
     this.currentTurn++
     this.currentRound = 0
-    this.currentTurnInfo = {}
+    this.currentTurnInfo = {
+      powerCard: this.deck.drawCards(1)[0]!,
+      rounds: {},
+    }
 
     for (const player of this.arrPlayers) {
-      player.countInitialCards = 5
-      player.cards = deck
-        .drawCards(this.deckID, player.countInitialCards)
-        .cards.map((card, index) => ({ ...card, secretID: `card-${index + 1}` }))
+      player.cards = this.deck
+        .drawCards(player.countInitialCards)
+        .map((card, index) => ({ ...card, secretID: `card-${index + 1}` }))
       player.initialGuess = -1
       player.roundsWon = 0
       player.readyForNewTurn = false
     }
 
-    this.setNewDealer()
+    this.setNewDealer(lastGameWinner)
 
     this.waitedPlayerID = null
 
     this.setWaitingForPlayerGuess()
   }
 
-  private setNewDealer() {
+  private setNewDealer(lastGameWinner: string | null = null) {
+    if (lastGameWinner) {
+      this.dealerID = lastGameWinner
+      return
+    }
     this.dealerID = this.dealerID ? this.getNextPlayer(this.dealerID).socketID : this.arrPlayers[0]!.socketID
   }
 
@@ -222,7 +228,7 @@ export default class GameManager {
     // OU, se teve empate, quem começou na última
     if (isRoundFirstMove && this.currentRound > 1) {
       const lastRoundKey = `round-${this.currentRound - 1}`
-      const lastRoundInfo = this.currentTurnInfo[lastRoundKey]!
+      const lastRoundInfo = this.currentTurnInfo.rounds[lastRoundKey]!
 
       const playerID = lastRoundInfo.winnerID === 'DRAW' ? lastRoundInfo.starterID : lastRoundInfo.winnerID!
       this.waitedPlayerID = this.getPlayerIfAvailableOrNext(playerID).socketID
@@ -264,7 +270,7 @@ export default class GameManager {
       return
     }
 
-    await this.removePlayerCardsToDeck()
+    await this.removePlayerCards()
 
     const { ended, winnerID } = this.hasGameEnded()
 
@@ -283,39 +289,41 @@ export default class GameManager {
 
     player.cards = player.cards.filter((c) => c.secretID !== secretID)
 
-    const roundKey = `round-${this.currentRound}` as keyof CurrentTurnInfo<'server'>
+    const roundKey = `round-${this.currentRound}` as keyof TurnInfo<'server'>
 
-    if (!this.currentTurnInfo[roundKey]) {
-      this.currentTurnInfo[roundKey] = { playedCards: [], winnerID: null, starterID: player.socketID }
+    if (!this.currentTurnInfo.rounds[roundKey]) {
+      this.currentTurnInfo.rounds[roundKey] = { playedCards: [], winnerID: null, starterID: player.socketID }
     }
 
-    this.currentTurnInfo[roundKey]!.playedCards.push({ card, player: { socketID: player.socketID, name: player.name } })
+    this.currentTurnInfo.rounds[roundKey]!.playedCards.push({ card, player: { socketID: player.socketID, name: player.name } })
   }
 
   private determineRoundWinner() {
-    const roundKey = `round-${this.currentRound}` as keyof CurrentTurnInfo<'server'>
+    const roundKey = `round-${this.currentRound}` as keyof TurnInfo<'server'>
 
-    const playedCards = this.currentTurnInfo[roundKey]!.playedCards
+    const playedCards = this.currentTurnInfo.rounds[roundKey]!.playedCards
 
     /* eslint-disable dot-notation */
 
-    let card = playedCards.find(({ card }) => card.code === '4C')
+    const supremeValue = this.getSupremeCardValue(this.currentTurnInfo.powerCard)
+
+    let card = playedCards.find(({ card }) => card.code === `${supremeValue}C`)
     if (card) return this.setWinner(roundKey, card.player.socketID)
 
-    card = playedCards.find(({ card }) => card.code === '7H')
+    card = playedCards.find(({ card }) => card.code === `${supremeValue}H`)
     if (card) return this.setWinner(roundKey, card.player.socketID)
 
-    card = playedCards.find(({ card }) => card.code === 'AS')
+    card = playedCards.find(({ card }) => card.code === `${supremeValue}S`)
     if (card) return this.setWinner(roundKey, card.player.socketID)
 
-    card = playedCards.find(({ card }) => card.code === '7D')
+    card = playedCards.find(({ card }) => card.code === `${supremeValue}D`)
     if (card) return this.setWinner(roundKey, card.player.socketID)
 
     /* eslint-enable dot-notation */
 
-    const values = ['3', '2', '1', 'A', 'K', 'J', 'Q']
+    const reverseCardValues = [...cardValues].reverse()
 
-    for (const value of values) {
+    for (const value of reverseCardValues) {
       const winners = playedCards.filter(({ card }) => card.code[0] === value)
 
       if (winners.length === 1) {
@@ -328,8 +336,14 @@ export default class GameManager {
     }
   }
 
+  private getSupremeCardValue(powerCard: CardAPI) {
+    const index = cardValues.indexOf(powerCard.value)!
+    const nextIndex = (index + 1) % cardValues.length
+    return cardValues[nextIndex]
+  }
+
   private setWinner(roundKey: string, winnerID: string) {
-    this.currentTurnInfo[roundKey]!.winnerID = winnerID
+    this.currentTurnInfo.rounds[roundKey]!.winnerID = winnerID
 
     if (winnerID !== 'DRAW') {
       this.players[winnerID]!.roundsWon++
@@ -351,16 +365,11 @@ export default class GameManager {
     this.currentState === GameStateEnum.GameEnded ? await this.startGame() : await this.startNewTurn()
   }
 
-  private async removePlayerCardsToDeck() {
+  private async removePlayerCards() {
     for (const player of this.arrPlayers) {
       const lostCards = Math.abs(player.initialGuess - player.roundsWon)
       player.countInitialCards -= lostCards
     }
-
-    const arrTurnsInfo: CurrentTurnRoundInfo<'server'>[] = Object.values(this.currentTurnInfo)
-    const allCards = arrTurnsInfo.flatMap((r) => (r ? Object.keys(r?.playedCards) : []))
-
-    await deck.returnCardsToDeck(this.deckID, allCards)
   }
 
   public getGameStateForPlayer(socketID: string): Omit<GameStateForPlayer, 'idle'> {
@@ -368,17 +377,17 @@ export default class GameManager {
 
     const opponents = this.arrPlayers.filter((p) => p.socketID !== socketID).map((p) => this.playerToClientSide(p, false))
 
-    const currentTurnInfo: CurrentTurnInfo<'client'> = {}
+    const currentTurnInfo: TurnInfo<'client'> = { powerCard: this.currentTurnInfo.powerCard.code, rounds: {} }
 
-    for (const turnKey in this.currentTurnInfo) {
-      const roundInfo = this.currentTurnInfo[turnKey]!
+    for (const turnKey in this.currentTurnInfo.rounds) {
+      const roundInfo = this.currentTurnInfo.rounds[turnKey]!
 
       const playedCards: PlayedCard<'client'>[] = roundInfo.playedCards.map(({ card, player }) => ({
         player,
         card: { secretID: card.secretID, cardCode: card.code },
       }))
 
-      currentTurnInfo[turnKey] = {
+      currentTurnInfo.rounds[turnKey] = {
         ...roundInfo,
         playedCards,
       }

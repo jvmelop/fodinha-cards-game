@@ -63,12 +63,27 @@
     }
   }
 
-  #deck {
-    height: 100%;
-    max-width: 20%;
+  #deck-container {
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+    width: fit-content;
+    max-width: 20%;
+
+    #power-card {
+      width: fit-content;
+      height: 100%;
+      z-index: 2;
+    }
+
+    #deck {
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+    }
   }
 
   #winner-text {
