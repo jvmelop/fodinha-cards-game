@@ -1,6 +1,7 @@
 'use client'
 import React from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import CardImages from '../../utils/CardImages'
 
 type Animation = { opacity?: 0 }
 
@@ -42,8 +43,7 @@ const Card = ({
 
   const alt = cardCode ? '*' : cardCode.split('/').slice(-1)[0]!.split('.')[0]
 
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const imagePath = require(`./../../assets/images/cards/${cardCode || 'back'}.png`)
+  const imagePath = cardCode ? CardImages[`_${cardCode}` as keyof typeof CardImages] : CardImages.back
 
   return (
     <div className="card-container" id={cardID}>
