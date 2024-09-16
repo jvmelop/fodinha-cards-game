@@ -7,10 +7,22 @@ const suits = {
   S: '♠️',
 }
 
-const MiniPlayedCard = ({ socketID, cardCode }: { socketID: string; cardCode: string }) => {
+interface Props {
+  socketID?: string
+  cardCode: string
+  big?: boolean
+}
+
+const MiniPlayedCard = ({ socketID, cardCode, big }: Props) => {
   const { getPlayerNameAndColor } = useGame()
 
-  const { color } = getPlayerNameAndColor(socketID)
+  const { color } = socketID ? getPlayerNameAndColor(socketID) : { color: 'white' }
+
+  const className = `mini-played-card ${big ? 'big' : ''}`
+
+  if (!cardCode) {
+    return <div className={className} style={{ borderColor: 'lightgrey', backgroundColor: 'grey' }}></div>
+  }
 
   const [value, suitInitial] = cardCode.split('') as [string, keyof typeof suits]
 
@@ -18,7 +30,7 @@ const MiniPlayedCard = ({ socketID, cardCode }: { socketID: string; cardCode: st
   const suitColor = suitInitial === 'H' || suitInitial === 'D' ? 'red' : 'black'
 
   return (
-    <div className="mini-played-card" style={{ borderColor: color, color: suitColor }}>
+    <div className={className} style={{ borderColor: color, color: suitColor }}>
       {value}
       <span className="suit">{suitSymbol}</span>
     </div>

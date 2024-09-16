@@ -1,7 +1,8 @@
 'use client'
 import React from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import CardImages from '../../utils/CardImages'
+// import CardImages from '../../utils/CardImages'
+import MiniPlayedCard from './MiniPlayedCard'
 
 type Animation = { opacity?: 0 }
 
@@ -41,9 +42,9 @@ const Card = ({
 
   initialPosition()
 
-  const alt = cardCode ? '*' : cardCode.split('/').slice(-1)[0]!.split('.')[0]
+  // const alt = cardCode ? '*' : cardCode.split('/').slice(-1)[0]!.split('.')[0]
 
-  const imagePath = cardCode ? CardImages[`_${cardCode}` as keyof typeof CardImages] : CardImages.back
+  // const imagePath = cardCode ? CardImages[`_${cardCode}` as keyof typeof CardImages] : CardImages.back
 
   return (
     <div className="card-container" id={cardID}>
@@ -57,7 +58,8 @@ const Card = ({
         >
           <motion.div whileHover={enableHover ? { scale: 1.0, translateY: '-10px', cursor: 'pointer' } : {}}>
             <div onClick={onClick}>
-              <motion.img src={imagePath} style={{ width: '100px', height: '100%', scale: 'cover' }} alt={alt} />
+              {/* <motion.img src={imagePath} style={{ width: '100px', height: '100%', scale: 'cover' }} alt={alt} /> */}
+              <MiniPlayedCard cardCode={cardCode} big={true} />
             </div>
           </motion.div>
         </motion.div>
