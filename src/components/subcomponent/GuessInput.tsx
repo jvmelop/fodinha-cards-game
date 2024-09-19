@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button } from 'react-bootstrap'
 
 interface Props {
@@ -8,6 +8,11 @@ interface Props {
 
 const GuessInput = ({ handleSubmit }: Props) => {
   const [guess, setGuess] = useState(0)
+
+  useEffect(() => {
+    if (guess < 0) setGuess(0)
+    if (guess > 10) setGuess(10)
+  }, [guess])
 
   return (
     <div className="guess-input-container">

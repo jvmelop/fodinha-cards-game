@@ -13,13 +13,14 @@ interface CardProps {
   animateFrom?: string
   enableRotation?: boolean
   enableHover?: boolean
+  isPlayedCard?: boolean
 }
 
 const Card = ({
   cardID,
   cardCode = '',
   exitAnimation = {},
-  onClick = () => {},
+  onClick,
   animateFrom = 'deck',
   enableRotation = false,
   enableHover = false,
@@ -62,7 +63,6 @@ const Card = ({
                 style={{ width: '100px', height: '100%', scale: 'cover' }}
                 alt={alt}
               />
-              {/* <MiniPlayedCard cardCode={cardCode} big={true} /> */}
             </div>
           </motion.div>
         </motion.div>

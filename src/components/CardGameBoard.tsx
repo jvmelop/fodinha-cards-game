@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import useGame from '../hooks/useGame'
@@ -8,16 +8,30 @@ import { Col, Container, Row } from 'react-bootstrap'
 import CentralBoard from './subcomponent/CentralBoard'
 import { GameStateEnum } from '../types/gameTypes'
 
+import soundUrl from '../assets/audio/dealing-cards.wav'
+
 const CardGameBoard = () => {
   const { gameState } = useGame()
   const { gameID } = useParams()
   const navigate = useNavigate()
+
+  const [lastGameState, setLastGameState] = useState<GameStateEnum | null>(null)
+
+  const audioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {
     if (gameState?.currentState === GameStateEnum.Creating) {
       navigate(`/game/${gameID}`)
     }
   }, [gameState, navigate, gameID])
+
+  useEffect(() => {
+    if (lastGameState !== GameStateEnum.Guesses && gameState?.currentState === GameStateEnum.Guesses) {
+      audioRef.current?.play()
+    }
+
+    setLastGameState(gameState?.currentState ?? null)
+  }, [lastGameState, gameState?.currentState])
 
   if (!gameState || gameID !== gameState.gameID) {
     return <>invalid</>
@@ -63,6 +77,7 @@ const CardGameBoard = () => {
           </Col>
         </Row>
       </Col>
+      <audio ref={audioRef} src={soundUrl.startsWith('./') ? soundUrl.slice(1) : soundUrl} preload="auto" />
     </Container>
   )
 }

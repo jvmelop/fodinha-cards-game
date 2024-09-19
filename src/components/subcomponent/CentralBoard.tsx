@@ -1,12 +1,15 @@
 'use client'
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { Col, Row } from 'react-bootstrap'
 
 import Card from './Card'
-import { Col, Row } from 'react-bootstrap'
 import MiniPlayedCard from './MiniPlayedCard'
 import useGame from '../../hooks/useGame'
 import PlayerName from './PlayerName'
 import { GameStateEnum } from '../../types/gameTypes'
+
+import playCardSound from '../../assets/audio/play-card.wav'
+import winnerSound from '../../assets/audio/winner.wav'
 
 const InfoPanel = () => {
   const { gameState } = useGame()
@@ -81,6 +84,18 @@ const PlayedCards = () => {
   const roundInfo = gameState?.currentTurnInfo.rounds[`round-${gameState.currentRound}`]
   const playedCards = roundInfo?.playedCards ?? []
 
+  const [lastTotalCards, setLastTotalCards] = useState(0)
+
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+
+  useEffect(() => {
+    if (roundInfo?.playedCards.length && roundInfo?.playedCards.length > lastTotalCards) {
+      audioRef.current?.play()
+    }
+
+    setLastTotalCards(roundInfo?.playedCards.length ?? 0)
+  }, [lastTotalCards, roundInfo?.playedCards, gameState?.currentState])
+
   return (
     <Col id="played-cards">
       {(playedCards || []).map((playedCard, index) => (
@@ -89,26 +104,46 @@ const PlayedCards = () => {
           <Card
             cardID={`board|${playedCard.card.secretID}|${playedCard.card.secretID}`}
             cardCode={playedCard.card.cardCode}
+            isPlayedCard={true}
           ></Card>
         </div>
       ))}
+      <audio ref={audioRef} src={playCardSound.startsWith('./') ? playCardSound.slice(1) : playCardSound} preload="auto" />
     </Col>
   )
+}
+
+const Winner = () => {
+  const { gameState } = useGame()
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+
+  useEffect(() => {
+    audioRef.current?.play()
+  }, [])
+
+  if (gameState?.gameWinnerID) {
+    return (
+      <>
+        <div id="winner-text">
+          WINNER 👑 <PlayerName socketID={gameState.gameWinnerID} />
+        </div>
+        <audio ref={audioRef} src={winnerSound.startsWith('./') ? winnerSound.slice(1) : winnerSound} preload="auto" />
+      </>
+    )
+  }
+
+  return <></>
 }
 
 const CentralBoard = () => {
   const { gameState } = useGame()
 
+  const hasWinner = gameState?.gameWinnerID && gameState?.currentState === GameStateEnum.GameEnded
+
   return (
     <Row id="central-board-container">
       <InfoPanel />
-      {gameState?.gameWinnerID && gameState?.currentState === GameStateEnum.GameEnded ? (
-        <div id="winner-text">
-          WINNER 👑 <PlayerName socketID={gameState.gameWinnerID} />
-        </div>
-      ) : (
-        <PlayedCards />
-      )}
+      {hasWinner ? <Winner /> : <PlayedCards />}
       <Deck />
     </Row>
   )
