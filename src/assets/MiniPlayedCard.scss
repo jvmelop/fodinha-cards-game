@@ -10,7 +10,7 @@
   background-color: white;
   font-weight: bold;
   letter-spacing: 2px;
-  
+
   .suit {
     font-size: 22px;
     line-height: 14px;
@@ -20,9 +20,9 @@
     height: 120px;
     width: 90px;
     font-size: 40px !important;
+    box-shadow: 4px 4px 4px 4px #00000080;
     .suit {
       font-size: 40px !important;
     }
-    box-shadow: 4px 4px 4px 4px #00000080;
   }
 }

@@ -1,6 +1,6 @@
 import CardDeck, { cardValues } from './deck'
-import { Player, GameStateEnum, TurnInfo, GameStateForPlayer, PlayerClientSide, PlayedCard } from '../types/gameTypes'
-import { CardAPI } from '../types/deckTypes'
+import { Player, GameStateEnum, TurnInfo, GameStateForPlayer, PlayerClientSide, PlayedCard } from '../src/types/gameTypes'
+import { CardAPI } from '../src/types/deckTypes'
 
 export default class GameManager {
   private deck = new CardDeck()
@@ -81,7 +81,10 @@ export default class GameManager {
   }
 
   private canStartPlayingRounds() {
-    return this.currentState === GameStateEnum.Guesses && this.arrPlayers.every((p) => p.initialGuess !== -1)
+    return (
+      this.currentState === GameStateEnum.Guesses &&
+      this.arrPlayers.every((p) => p.initialGuess !== -1 || p.countInitialCards === 0)
+    )
   }
 
   private canCloseRound() {

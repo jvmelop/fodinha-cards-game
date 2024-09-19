@@ -6,7 +6,7 @@ import crypto from 'crypto'
 import bodyParser from 'body-parser'
 import { Server } from 'socket.io'
 import GameManager from './GameManager'
-import { ClientToServerEvents, ServerToClientEvents } from '../types/socketTypes'
+import { ClientToServerEvents, ServerToClientEvents } from '../src/types/socketTypes'
 
 const app = express()
 
@@ -21,7 +21,7 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
 })
 
 // Serve the static files from the React app
-app.use(express.static(path.join(__dirname, '../../build')))
+app.use(express.static(path.join(__dirname, '../build')))
 
 app.use(
   express.static('build', {
@@ -36,7 +36,7 @@ app.use(
 // Define a route that serves static JS files
 app.use(
   '/static/js',
-  express.static(path.join(__dirname, '../../build/static/js'), {
+  express.static(path.join(__dirname, '../build/static/js'), {
     setHeaders: function (res, path) {
       if (path.endsWith('.js')) {
         res.setHeader('Content-Type', 'application/javascript')
@@ -45,15 +45,23 @@ app.use(
   }),
 )
 
+// A route that serves card images
+app.get('/card/:cardcode.png', (req, res) => {
+  const cardcode = req.params.cardcode
+  const filePath = path.resolve(__dirname, `../audio/${cardcode}.png`)
+  res.setHeader('Content-Type', 'image/png')
+  res.sendFile(filePath)
+})
+
 // Define a route that serves the index.html file
 // __dirname : It will resolve to your project folder
 app.get('/*', function (req, res) {
-  res.sendFile(path.join(__dirname, '../../build', 'index.html'))
+  res.sendFile(path.join(__dirname, '../build', 'index.html'))
 })
 
 // Catch-all route that serves the index.html file for any other routes
 app.get('*', function (req, res) {
-  res.sendFile(path.join(__dirname, '../../build', 'index.html'))
+  res.sendFile(path.join(__dirname, '../build', 'index.html'))
 })
 
 // Delays code by a specified amount (in milliseconds)
@@ -248,7 +256,7 @@ io.on('connection', (socket) => {
       }
 
       if (gameManager.hasStarted || gameManager.ownerID === socket.id) {
-        killGame(new Error(gameManager.hasStarted ? 'A player has left the game' : 'The owner left the room.'))
+        killGame(new Error(gameManager.hasStarted ? 'A player has left the game' : 'The owner left the room.'), false)
       } else {
         removePlayerFromWaiting(gameManager)
         broadcastGameUpdate(gameManager, socket.id)
@@ -260,7 +268,7 @@ io.on('connection', (socket) => {
     }
   })
 
-  function killGame(err: Error) {
+  function killGame(err: Error, log = true) {
     const gameManager = getPlayerGame(socket.id)!
 
     delete socketToGameMap[socket.id]
@@ -270,8 +278,8 @@ io.on('connection', (socket) => {
       gameState: gameManager.getGameStateForPlayer(socket.id),
     })
 
-    console.log('\nERROR! Game', gameManager.gameID)
-    console.error(err)
+    log && console.log('\nERROR! Game', gameManager.gameID)
+    log && console.error(err)
   }
 
   async function removePlayerFromWaiting(gameManager: GameManager) {
