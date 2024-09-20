@@ -19,24 +19,24 @@ Website: ...
 
 ## How To Play
 
-Fodinha é um jogo que pode ser jogado com 3 a 6 jogadores. O último jogador que permanecer no jogo com cartas é o vencedor. 
+Fodinha is a game that can be played by 2 to 6 players. The last player left with cards is the winner.
+Each player starts the game with five cards, which correspond to their lives.
+The game is dealt in turns, and each turn consists of rounds.
+The deck is placed face down in the center of the table.
 
-Cada jogador inicia o jogo com cinco cartas.
-O jogo é distribuído em turnos, e cada turno é composto por rodadas.
-Cada participante começa o jogo com 5 cartas.
+At the beginning of each turn a random card is drawn from the deck, which will indicate that the 4 cards that have the value immediately above this card will be the trump cards, which are the top 4 higher cards of that turn. In other words, if a "5" is drawn, then the four "6" cards are the trump cards, and among them there is a hierarchy from the strongest to the weakest: Clubs (♣️) > Hearts (♥️) > Spades (♠️) > Diamonds (♦️). The other cards in the game that have the same value, but different suits, have an equivalent rank (they cancel each other out).
 
-No começo de um turno, todos jogadores começam dizendo quantas rodadas cada um acha que vão vencer, dão um palpite.
-Então começam as rodadas daquele turno.
-Em cada rodada, um jogador começa jogando uma carta da sua mão na mesa. Em seguida os jogadores à direita dele, seguindo o círculo jogam uma carta. A rodada termina quando todos jogadores tiverem jogado, e quem tiver jogado a maior carta é quem ganhou a rodada. O jogador que venceu inicia uma nova rodada, e assim acontecem as rodadas até que todos jogadores tenham jogado todas suas cartas.
-Após a última rodada, é contado quantas rodadas cada jogador venceu, e os que tiverem errado o seu palpite inicial (exemplo: deu o palpite que iria fazer 1 jogada, mas fez 2), perde para o próximo turno a diferença entre o número dito no palpite e o número de jogadas que realmente fez (no caso, 1). Então no próximo turno ao invés de começar com 5, vai começar com essa diferença a menos.
+After the trump cards is revealed, the players receive their 5 cards and analyze their hands. Then, in a counterclockwise direction and starting with the player to the right of the dealer, all players must say how many hands they intend to have won at the end of the rounds. The last one to have spoken will be the dealer. After that, the rounds begin. 
 
-Então inicia-se um novo turno, e assim sucessivamente. 
+In each round, following the same order, players will choose a card from their hand to play, keeping in mind the number of rounds they intend to have won by the end of the turn. When all players have played in the round, the one who played the highest card is the round winner. He is also the player who will starts the next round. If at the end of a round there are 2 or more higher cards (of the same value), this means that the round is a tie, which means no winners. In this case, the one who starts the next round is the same player who started the previous one. 
 
-Quando um jogador perder todas as cartas no final de um turno, ele está fora do jogo.
+At the end of the turn, players will count how many rounds they won, and those who missed their initial guess will lose this difference in lives (initial cards) for the next turns, that is, they will start with this number of cards less. For example, someone had 5 life cards, in the beginning of the turn he said they would win 1 round but in the end they won 2, so for the next turn they will start with 1 card less, that is, with 4. If the player guessed correctly, he do not lose any cards this turn. 
 
-Quando um jogador for o único a jogar em uma determinada rodada de um turno, ele automaticamente vence aquela rodada.
+Then a new turn begins, and so on. When a player loses all their lives, he is out of the game. The remaining players with lives continue in the next turns. In the end, whoever is the last one left with cards wins. 
 
-No final quem for o último a sobrar com cartas, vence.
+Note: when a player has more lives than all their opponents, this means that he will play alone in the last rounds of that turn, which automatically means that he will win that round. It is important to keep this in mind when choosing your initial guess, considering that the last rounds have already been won. If his initial guess is 0, but he will be alone in the last round, for example, he will have lost 1 life when the turn ends.
+
+Good luck!
 
 ## Installation
 

@@ -1,9 +1,9 @@
 import useGame from '../../hooks/useGame'
 
 const suits = {
+  C: '♣️',
   H: '♥️',
   D: '♦️',
-  C: '♣️',
   S: '♠️',
 }
 
