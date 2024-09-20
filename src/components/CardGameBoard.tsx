@@ -37,13 +37,17 @@ const CardGameBoard = () => {
     return <>invalid</>
   }
 
-  const orderedPlayers = gameState.opponents.sort((p1, p2) => p2.order - p1.order)
+  // Ex: 4 players - Player order: 3 - Opponents order: [1, 2, 4]
+  const orderedOpponents = gameState.opponents.sort((p1, p2) => p2.order - p1.order) // [4, 2, 1]
+  const circleInit = orderedOpponents.filter((p) => p.order < gameState.player.order) // [2, 1]
+  const circleEnd = orderedOpponents.filter((p) => p.order > gameState.player.order) // [4]
+  const circleOrderedOpponents = [...circleInit, ...circleEnd] // [2, 1, 4]
 
   return (
     <Container fluid className="game-container">
       <Col className="game-content">
         <Row className="game-opponents-row">
-          {orderedPlayers.map((opponent) => (
+          {circleOrderedOpponents.map((opponent) => (
             <Col key={opponent.socketID} className="h-100">
               <PlayerComponent
                 playerState={opponent}
