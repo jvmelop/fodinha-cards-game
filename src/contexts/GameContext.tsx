@@ -3,10 +3,17 @@ import { createContext, useEffect, useState } from 'react'
 import { GameStateEnum, GameStateForPlayer } from '../types/gameTypes'
 import socket from '../socket'
 
+interface Settings {
+  'auto-ready': boolean
+  'auto-play-alone': boolean
+}
+
 interface GameContext {
   gameState: GameStateForPlayer | null
   isOwner: boolean
   getPlayerNameAndColor: (socketID: string) => { color: string; name: string }
+  toggleSetting: (k: keyof Settings) => void
+  playerSettings: Settings
 }
 
 const GameContext = createContext<GameContext>({} as GameContext)
@@ -18,6 +25,11 @@ export function GameProvider({ children }: React.PropsWithChildren) {
 
   const isOwner = !!gameState && gameState.ownerID === gameState.player.socketID
 
+  const [settings, setSettings] = useState<Settings>({
+    'auto-ready': JSON.parse(localStorage.getItem('auto-ready') || 'false'),
+    'auto-play-alone': JSON.parse(localStorage.getItem('auto-play-alone') || 'false'),
+  })
+
   useEffect(() => {
     socket.on('updateGameState', ({ gameState }) => {
       console.log('updateGameState', gameState) // FOR DEV
@@ -28,6 +40,14 @@ export function GameProvider({ children }: React.PropsWithChildren) {
       socket.off('updateGameState')
     }
   })
+
+  function toggleSetting(key: keyof Settings) {
+    const newValue = !settings[key]
+
+    localStorage.setItem(key, String(newValue))
+
+    setSettings((prevSettings) => ({ ...prevSettings, [key]: newValue }))
+  }
 
   function getPlayerNameAndColor(socketID: string) {
     if (!gameState) return { color: '', name: '' }
@@ -47,6 +67,8 @@ export function GameProvider({ children }: React.PropsWithChildren) {
         gameState,
         isOwner,
         getPlayerNameAndColor,
+        toggleSetting,
+        playerSettings: { ...settings },
       }}
     >
       {children}

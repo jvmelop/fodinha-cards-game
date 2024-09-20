@@ -1,5 +1,5 @@
 'use client'
-import React from 'react'
+import React, { useCallback, useEffect } from 'react'
 import { Button } from 'react-bootstrap'
 
 import Card from './Card'
@@ -8,6 +8,7 @@ import { GameStateEnum, PlayerClientSide } from '../../types/gameTypes'
 import GuessInput from './GuessInput'
 import useGame from '../../hooks/useGame'
 import PlayerName from './PlayerName'
+import SettingsPopup from './SettingsPopup'
 
 interface Props {
   playerState: PlayerClientSide
@@ -19,7 +20,7 @@ interface Props {
 }
 
 const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, isDealer, isDead }: Props) => {
-  const { getPlayerNameAndColor } = useGame()
+  const { getPlayerNameAndColor, playerSettings, gameState } = useGame()
 
   const turnEnded = currentState === GameStateEnum.TurnEnded || currentState === GameStateEnum.GameEnded
 
@@ -27,13 +28,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
   const askGuess = isPlayer && isPlayerTurn && currentState === GameStateEnum.Guesses
 
   const activeClass = isPlayerTurn && (currentState === GameStateEnum.Guesses || currentState === GameStateEnum.PlayingCards)
-  const showReadyButton = isPlayer && turnEnded && !playerState.readyForNewTurn
-
-  const handleGuessSelection = (guessValue: number) => askGuess && socket.emit('playerGuess', { guessValue })
-
-  const handleCardSelection = (cardSecretID: string) => canClickCard && socket.emit('cardSelected', { cardSecretID })
-
-  const handleSetReady = () => socket.emit('playerReady')
+  const showReadyButton = isPlayer && turnEnded
 
   const lostCards = turnEnded ? Math.min(5, Math.abs(playerState.roundsWon - playerState.initialGuess)) : 0
   const cardsHadBefore = turnEnded ? playerState.countInitialCards + lostCards : 0
@@ -43,6 +38,35 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
   const outlineColor = getPlayerNameAndColor(playerState.socketID).color
 
   const guessUnset = playerState.initialGuess === -1
+
+  const handleGuessSelection = (guessValue: number) => askGuess && socket.emit('playerGuess', { guessValue })
+
+  const handleSetReady = () => socket.emit('playerReady')
+
+  const handleCardSelection = useCallback(
+    (cardSecretID: string) => canClickCard && socket.emit('cardSelected', { cardSecretID }),
+    [canClickCard],
+  )
+
+  // Auto ready setting
+  useEffect(() => {
+    if (showReadyButton && playerSettings['auto-ready']) {
+      handleSetReady()
+    }
+  }, [showReadyButton, playerSettings])
+
+  // Auto play last round setting
+  useEffect(() => {
+    if (
+      playerSettings['auto-play-alone'] &&
+      isPlayer &&
+      isPlayerTurn &&
+      playerState.cards.length > 0 &&
+      gameState?.opponents.every((p) => p.cards.length === 0)
+    ) {
+      handleCardSelection(playerState.cards[0]!.secretID)
+    }
+  }, [playerSettings, isPlayer, isPlayerTurn, gameState?.opponents, playerState.cards, handleCardSelection])
 
   return (
     <div className={`player-container ${isPlayer ? 'player' : ''} ${activeClass ? 'turn' : ''}`} style={{ outlineColor }}>
@@ -60,7 +84,11 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
         {turnEnded && <span className={'lost-cards'}>Lost cards: {Math.min(lostCards, 5)}</span>}
         <div className="d-flex mt-auto">
           {askGuess && <GuessInput handleSubmit={handleGuessSelection} />}
-          {showReadyButton && <Button onClick={handleSetReady}>Ready</Button>}
+          {showReadyButton && (
+            <Button onClick={handleSetReady} disabled={playerState.readyForNewTurn}>
+              Ready
+            </Button>
+          )}
         </div>
       </div>
       <div className={`player-cards ${playerString}`}>
@@ -80,6 +108,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
           ))
         )}
       </div>
+      {isPlayer && <SettingsPopup />}
     </div>
   )
 }

@@ -1,0 +1,105 @@
+.settings-container {
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  .settings-inner-container {
+    position: relative;
+
+    .gear-button {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .popup-balloon {
+      position: absolute;
+      bottom: 45px; /* Position the popup above the gear */
+      right: -50px;
+      width: 230px;
+      padding: 10px;
+      background-color: #fff;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+
+      .arrow-tip {
+        position: absolute;
+        bottom: -10px; /* Position the tip below the popup */
+        right: 63px;
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 10px solid #fff; /* Change to point the arrow down */
+      }
+
+      .settings-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        .setting-item {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 10px;
+          white-space: nowrap;
+          font-size: 14px;
+
+          &:last-child {
+            margin-bottom: 0;
+          }
+
+          .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+
+            input {
+              opacity: 0;
+              width: 0;
+              height: 0;
+            }
+
+            .slider {
+              position: absolute;
+              cursor: pointer;
+              top: 0;
+              left: 0;
+              right: 0;
+              bottom: 0;
+              background-color: #ccc;
+              transition: 0.4s;
+              border-radius: 20px;
+
+              &:before {
+                position: absolute;
+                content: "";
+                height: 16px;
+                width: 16px;
+                left: 2px;
+                bottom: 2px;
+                background-color: white;
+                transition: 0.4s;
+                border-radius: 50%;
+              }
+            }
+
+            input:checked + .slider {
+              background-color: #2196f3;
+
+              &:before {
+                transform: translateX(20px);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

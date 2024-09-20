@@ -12,6 +12,7 @@
   flex: 1;
   outline-width: 5px;
   outline-style: solid;
+  position: relative;
 
   &.turn {
     animation: growShineBorder 1s infinite ease-in-out;
