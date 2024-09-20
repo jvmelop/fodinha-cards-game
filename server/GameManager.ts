@@ -35,9 +35,12 @@ export default class GameManager {
   }
 
   public addPlayer(socketID: string, name: string) {
+    const regex = new RegExp(`^${name}(?:_\\d+)?$`)
+    const sameNameCount = this.arrPlayers.filter((p) => regex.test(p.name)).length
+
     this.players[socketID] = {
       socketID,
-      name,
+      name: sameNameCount > 0 ? `${name}_${sameNameCount}` : name,
       countInitialCards: 5,
       cards: [],
       roundsWon: 0,

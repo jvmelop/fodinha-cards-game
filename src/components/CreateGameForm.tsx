@@ -13,7 +13,7 @@ const CreateGameForm = () => {
 
   const { toast } = useToast()
 
-  const [name, setName] = useState('')
+  const [name, setName] = useState(localStorage.getItem('player-name') || '')
   const [gameID, setGameID] = useState('')
 
   // Handle the response for creating a room
@@ -60,6 +60,11 @@ const CreateGameForm = () => {
     toast(message, 'error', 3000)
   }
 
+  function onNameInput(value: string) {
+    setName(value)
+    localStorage.setItem('player-name', value)
+  }
+
   return (
     <Container className="create-game-form-container vh-100 d-flex align-items-center justify-content-center">
       <motion.div
@@ -77,7 +82,7 @@ const CreateGameForm = () => {
             <Form.Control
               type="text"
               value={name}
-              onChange={(event) => setName(event.target.value.trim())}
+              onChange={(event) => onNameInput(event.target.value.trim())}
               className="create-game-form-input"
               id="name"
               placeholder="e.g., John"
