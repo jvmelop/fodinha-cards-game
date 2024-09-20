@@ -13,7 +13,7 @@
   outline-width: 5px;
   outline-style: solid;
 
-  &.turn{
+  &.turn {
     animation: growShineBorder 1s infinite ease-in-out;
   }
 
@@ -57,7 +57,7 @@
       margin-top: 5px;
     }
   }
-  
+
   .player-cards {
     display: flex;
     flex-direction: row;
@@ -80,6 +80,12 @@
         margin-left: -50px;
       }
     }
+
+    .player-dead {
+      color: white;
+      font-size: 30px;
+      font-style: italic;
+    }
   }
 
   &.player {
@@ -88,7 +94,6 @@
     }
   }
 }
-
 
 @keyframes growShineBorder {
   0% {

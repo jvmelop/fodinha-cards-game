@@ -8,7 +8,9 @@ import { Col, Container, Row } from 'react-bootstrap'
 import CentralBoard from './subcomponent/CentralBoard'
 import { GameStateEnum } from '../types/gameTypes'
 
-import soundUrl from '../assets/audio/dealing-cards.wav'
+import dealingCardsSound from '../assets/audio/dealing-cards.wav'
+import gameOverSound from '../assets/audio/game-over.mp3'
+import srcMediaHandler from '../utils/mediaSRCHandler'
 
 const CardGameBoard = () => {
   const { gameState } = useGame()
@@ -16,8 +18,10 @@ const CardGameBoard = () => {
   const navigate = useNavigate()
 
   const [lastGameState, setLastGameState] = useState<GameStateEnum | null>(null)
+  const [countPlayersAlive, setCountPlayersAlive] = useState(999)
 
-  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const dealingCardsAudioRef = useRef<HTMLAudioElement | null>(null)
+  const gameOverAudioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {
     if (gameState?.currentState === GameStateEnum.Creating) {
@@ -27,11 +31,22 @@ const CardGameBoard = () => {
 
   useEffect(() => {
     if (lastGameState !== GameStateEnum.Guesses && gameState?.currentState === GameStateEnum.Guesses) {
-      audioRef.current?.play()
+      dealingCardsAudioRef.current?.play()
     }
 
     setLastGameState(gameState?.currentState ?? null)
   }, [lastGameState, gameState?.currentState])
+
+  useEffect(() => {
+    if (!gameState || gameState.currentState !== GameStateEnum.TurnEnded) return
+
+    const players = [...gameState.opponents, gameState.player]
+    const alive = players.filter((p) => p.countInitialCards > 0).length
+
+    if (players.length > alive && alive !== countPlayersAlive) gameOverAudioRef.current?.play()
+
+    if (alive !== countPlayersAlive) setCountPlayersAlive(alive)
+  }, [gameState, countPlayersAlive])
 
   if (!gameState || gameID !== gameState.gameID) {
     return <>invalid</>
@@ -55,6 +70,7 @@ const CardGameBoard = () => {
                 currentState={gameState.currentState}
                 isPlayerTurn={gameState.waitedPlayerID === opponent.socketID}
                 isDealer={gameState.dealerID === opponent.socketID}
+                isDead={opponent.countInitialCards === 0}
               ></PlayerComponent>
             </Col>
           ))}
@@ -77,11 +93,13 @@ const CardGameBoard = () => {
               currentState={gameState.currentState}
               isPlayerTurn={gameState.waitedPlayerID === gameState.player.socketID}
               isDealer={gameState.dealerID === gameState.player.socketID}
+              isDead={gameState.player.countInitialCards === 0}
             ></PlayerComponent>
           </Col>
         </Row>
       </Col>
-      <audio ref={audioRef} src={soundUrl.startsWith('./') ? soundUrl.slice(1) : soundUrl} preload="auto" />
+      <audio ref={dealingCardsAudioRef} src={srcMediaHandler(dealingCardsSound)} preload="auto" />
+      <audio ref={gameOverAudioRef} src={srcMediaHandler(gameOverSound)} preload="auto" />
     </Container>
   )
 }

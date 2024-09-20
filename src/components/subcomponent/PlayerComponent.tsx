@@ -15,9 +15,10 @@ interface Props {
   isPlayer: boolean
   isPlayerTurn: boolean
   isDealer: boolean
+  isDead: boolean
 }
 
-const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, isDealer }: Props) => {
+const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, isDealer, isDead }: Props) => {
   const { getPlayerNameAndColor } = useGame()
 
   const turnEnded = currentState === GameStateEnum.TurnEnded || currentState === GameStateEnum.GameEnded
@@ -34,14 +35,14 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
 
   const handleSetReady = () => socket.emit('playerReady')
 
-  const lostCards = Math.abs(playerState.roundsWon - playerState.initialGuess)
-
-  const cardsHadBefore = playerState.countInitialCards + lostCards
-  const showCardsHadBefore = turnEnded && cardsHadBefore !== playerState.countInitialCards
+  const lostCards = turnEnded ? Math.min(5, Math.abs(playerState.roundsWon - playerState.initialGuess)) : 0
+  const cardsHadBefore = turnEnded ? playerState.countInitialCards + lostCards : 0
 
   const playerString = isPlayer ? 'player' : 'opponent'
 
   const outlineColor = getPlayerNameAndColor(playerState.socketID).color
+
+  const guessUnset = playerState.initialGuess === -1
 
   return (
     <div className={`player-container ${isPlayer ? 'player' : ''} ${activeClass ? 'turn' : ''}`} style={{ outlineColor }}>
@@ -51,10 +52,10 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
         </span>
         {isDealer ? <div className="dealer">D</div> : ''}
         <span>
-          Life remaining: {showCardsHadBefore ? `${cardsHadBefore} →` : ''} {Math.max(playerState.countInitialCards, 0)}
+          Life remaining: {turnEnded && lostCards > 0 ? `${cardsHadBefore} →` : ''} {playerState.countInitialCards}
         </span>
-        {<span>Rounds to win: {playerState.initialGuess === -1 ? '...' : playerState.initialGuess}</span>}
-        <span>Rounds won: {playerState.roundsWon}</span>
+        {isDead && guessUnset ? null : <span>Rounds to win: {guessUnset ? '...' : playerState.initialGuess}</span>}
+        {!isDead && <span>Rounds won: {playerState.roundsWon}</span>}
         <span></span>
         {turnEnded && <span className={'lost-cards'}>Lost cards: {Math.min(lostCards, 5)}</span>}
         <div className="d-flex mt-auto">
@@ -63,15 +64,21 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
         </div>
       </div>
       <div className={`player-cards ${playerString}`}>
-        {playerState.cards.map((card, index) => (
-          <Card
-            key={index}
-            cardID={`${playerString}|${playerState.socketID}|${card.secretID}`}
-            cardCode={card.cardCode}
-            onClick={() => isPlayer && handleCardSelection(card.secretID)}
-            enableHover={canClickCard}
-          ></Card>
-        ))}
+        {isDead ? (
+          <>
+            <span className="player-dead">❌ LOSER ❌ </span>
+          </>
+        ) : (
+          playerState.cards.map((card, index) => (
+            <Card
+              key={index}
+              cardID={`${playerString}|${playerState.socketID}|${card.secretID}`}
+              cardCode={card.cardCode}
+              onClick={() => isPlayer && handleCardSelection(card.secretID)}
+              enableHover={canClickCard}
+            ></Card>
+          ))
+        )}
       </div>
     </div>
   )

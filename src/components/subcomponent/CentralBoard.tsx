@@ -10,6 +10,7 @@ import { GameStateEnum } from '../../types/gameTypes'
 
 import playCardSound from '../../assets/audio/play-card.wav'
 import winnerSound from '../../assets/audio/winner.wav'
+import srcMediaHandler from '../../utils/mediaSRCHandler'
 
 const InfoPanel = () => {
   const { gameState } = useGame()
@@ -108,7 +109,7 @@ const PlayedCards = () => {
           ></Card>
         </div>
       ))}
-      <audio ref={audioRef} src={playCardSound.startsWith('./') ? playCardSound.slice(1) : playCardSound} preload="auto" />
+      <audio ref={audioRef} src={srcMediaHandler(playCardSound)} preload="auto" />
     </Col>
   )
 }
@@ -127,7 +128,7 @@ const Winner = () => {
         <div id="winner-text">
           WINNER 👑 <PlayerName socketID={gameState.gameWinnerID} />
         </div>
-        <audio ref={audioRef} src={winnerSound.startsWith('./') ? winnerSound.slice(1) : winnerSound} preload="auto" />
+        <audio ref={audioRef} src={srcMediaHandler(winnerSound)} preload="auto" />
       </>
     )
   }

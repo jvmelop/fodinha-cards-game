@@ -129,7 +129,7 @@ export default class GameManager {
         .map((card, index) => ({ ...card, secretID: `card-${index + 1}` }))
       player.initialGuess = -1
       player.roundsWon = 0
-      player.readyForNewTurn = false
+      player.readyForNewTurn = player.countInitialCards === 0
     }
 
     this.setNewDealer(lastGameWinner)
@@ -371,7 +371,7 @@ export default class GameManager {
   private async removePlayerCards() {
     for (const player of this.arrPlayers) {
       const difference = Math.abs(player.initialGuess - player.roundsWon)
-      const lostCards = Math.max(difference, player.countInitialCards)
+      const lostCards = Math.min(difference, player.countInitialCards)
       player.countInitialCards -= lostCards
     }
   }
