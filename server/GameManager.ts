@@ -83,7 +83,7 @@ export default class GameManager {
   private canStartPlayingRounds() {
     return (
       this.currentState === GameStateEnum.Guesses &&
-      this.arrPlayers.every((p) => p.initialGuess !== -1 || p.countInitialCards === 0)
+      this.arrPlayers.every((p) => p.initialGuess !== -1 || p.countInitialCards <= 0)
     )
   }
 
@@ -91,14 +91,14 @@ export default class GameManager {
     return (
       this.currentState === GameStateEnum.PlayingCards &&
       this.arrPlayers.every((p) => {
-        if (p.cards.length === 0) return true
+        if (p.cards.length <= 0) return true
         return p.countInitialCards - this.currentRound === p.cards.length
       })
     )
   }
 
   private canCloseTurn() {
-    return this.currentState === GameStateEnum.RoundEnded && this.arrPlayers.every((p) => p.cards.length === 0)
+    return this.currentState === GameStateEnum.RoundEnded && this.arrPlayers.every((p) => p.cards.length <= 0)
   }
 
   private hasGameEnded() {
@@ -370,7 +370,8 @@ export default class GameManager {
 
   private async removePlayerCards() {
     for (const player of this.arrPlayers) {
-      const lostCards = Math.abs(player.initialGuess - player.roundsWon)
+      const difference = Math.abs(player.initialGuess - player.roundsWon)
+      const lostCards = Math.max(difference, player.countInitialCards)
       player.countInitialCards -= lostCards
     }
   }
