@@ -1,5 +1,5 @@
 'use client'
-import React, { useCallback, useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Button } from 'react-bootstrap'
 
 import Card from './Card'
@@ -41,32 +41,37 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
 
   const handleGuessSelection = (guessValue: number) => askGuess && socket.emit('playerGuess', { guessValue })
 
-  const handleSetReady = () => socket.emit('playerReady')
-
-  const handleCardSelection = useCallback(
-    (cardSecretID: string) => canClickCard && socket.emit('cardSelected', { cardSecretID }),
-    [canClickCard],
-  )
-
-  // Auto ready setting
-  useEffect(() => {
-    if (showReadyButton && playerSettings['auto-ready']) {
-      handleSetReady()
-    }
-  }, [showReadyButton, playerSettings])
+  const playCardPrevCondition = useRef(false)
+  const readyPrevCondition = useRef(false)
 
   // Auto play last round setting
   useEffect(() => {
-    if (
+    const canAutoSetReady =
       playerSettings['auto-play-alone'] &&
-      isPlayer &&
-      isPlayerTurn &&
-      playerState.cards.length > 0 &&
-      gameState?.opponents.every((p) => p.cards.length === 0)
-    ) {
-      handleCardSelection(playerState.cards[0]!.secretID)
+      canClickCard &&
+      !!(
+        playerState.cards.length === 1 ||
+        (playerState.cards.length > 0 && gameState?.opponents.every((p) => p.cards.length === 0))
+      )
+
+    if (!playCardPrevCondition.current && canAutoSetReady) {
+      socket.emit('cardSelected', { cardSecretID: playerState.cards[0]!.secretID })
     }
-  }, [playerSettings, isPlayer, isPlayerTurn, gameState?.opponents, playerState.cards, handleCardSelection])
+
+    playCardPrevCondition.current = canAutoSetReady
+  }, [playerSettings, canClickCard, gameState?.opponents, playerState.cards])
+
+  // Auto ready setting
+  useEffect(() => {
+    const canAutoPlayCard =
+      playerSettings['auto-ready'] && isPlayer && currentState === GameStateEnum.TurnEnded && !playerState.readyForNewTurn
+
+    if (!readyPrevCondition.current && canAutoPlayCard) {
+      socket.emit('playerReady')
+    }
+
+    readyPrevCondition.current = canAutoPlayCard
+  }, [isPlayer, currentState, playerSettings, playerState.readyForNewTurn])
 
   return (
     <div className={`player-container ${isPlayer ? 'player' : ''} ${activeClass ? 'turn' : ''}`} style={{ outlineColor }}>
@@ -85,7 +90,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
         <div className="d-flex mt-auto">
           {askGuess && <GuessInput handleSubmit={handleGuessSelection} />}
           {showReadyButton && (
-            <Button onClick={handleSetReady} disabled={playerState.readyForNewTurn}>
+            <Button onClick={() => socket.emit('playerReady')} disabled={playerState.readyForNewTurn}>
               Ready
             </Button>
           )}
@@ -102,7 +107,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
               key={index}
               cardID={`${playerString}|${playerState.socketID}|${card.secretID}`}
               cardCode={card.cardCode}
-              onClick={() => isPlayer && handleCardSelection(card.secretID)}
+              onClick={() => canClickCard && socket.emit('cardSelected', { cardSecretID: card.secretID })}
               enableHover={canClickCard}
             ></Card>
           ))

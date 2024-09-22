@@ -415,7 +415,7 @@ export default class GameManager {
     }
   }
 
-  playerToClientSide(p: Player, self: boolean): PlayerClientSide {
+  private playerToClientSide(p: Player, self: boolean): PlayerClientSide {
     return {
       ...p,
       cards: p.cards.map((c) => (self ? { secretID: c.secretID, cardCode: c.code } : { secretID: c.secretID })),
