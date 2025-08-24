@@ -1,14 +1,10 @@
 import io, { Socket } from 'socket.io-client'
 import { ServerToClientEvents, ClientToServerEvents } from './types/socketTypes'
 
-const hostname = window.location.hostname
+const port = process.env.REACT_APP_SERVER_PORT || '8000'
 
-const isDev =
-  (typeof process !== 'undefined' && process.env && process.env.NODE_ENV !== 'production') ||
-  hostname === 'localhost' ||
-  hostname === '127.0.0.1'
-
-const url = isDev ? `http://${hostname}:${process.env.REACT_APP_SERVER_PORT || '8000'}` : window.location.origin
+// In production the server url will be the same as the client
+const url = process.env.NODE_ENV === 'production' ? window.location.origin : `http://localhost:${port}`
 
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(url)
 

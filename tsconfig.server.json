@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",
+    "outDir": "dist", // emit to dist so server files end up at dist/server/...
+    "rootDir": ".", // must contain both server and src/types
+    "strict": true,
+    "esModuleInterop": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "sourceMap": false,
+    "lib": ["ES2020"],
+    "types": ["node"]
+  },
+  "include": [
+    "server/**/*",
+    "src/types/**/*" // include only the shared types from src
+  ],
+  "exclude": ["node_modules", "dist", "build"]
+}

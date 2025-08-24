@@ -25,7 +25,9 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
 })
 
 // Serve the static files from the React app
-serveStaticFiles(app)
+if (process.env.NODE_ENV === 'production') {
+  serveStaticFiles(app)
+}
 
 // Delays code by a specified amount (in milliseconds)
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))

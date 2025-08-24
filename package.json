@@ -3,8 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "tsx watch server/server.ts",
-    "build:client": "react-scripts build"
+    "dev:client": "react-scripts start",
+    "dev:server": "tsx watch server/server.ts",
+    "build": "react-scripts build && tsc -p tsconfig.server.json && node scripts/copy-build-to-dist.js",
+    "start": "node -e \"process.env.NODE_ENV='production'; require('./dist/server/server.js')\""
   },
   "dependencies": {
     "@fortawesome/free-solid-svg-icons": "^6.6.0",
