@@ -59,18 +59,15 @@ jobs:
             export APP_DIR="${REMOTE_DIR:-/home/${{ secrets.EC2_USER }}/${{ secrets.EC2_REMOTE_DIR }}}"
             mkdir -p "$APP_DIR"
             cd "$APP_DIR"
-            # extract uploaded tar (overwrites previous dist and files)
             tar -xzf deploy.tar.gz -C "$APP_DIR"
-            # remove tar to save space
             rm -f deploy.tar.gz
-            # install production dependencies
+            # install only production deps, avoid strict peer resolution errors
             if [ -f package-lock.json ]; then
-              npm ci --production
+              npm ci --omit=dev --legacy-peer-deps
             else
-              npm install --production
+              npm install --omit=dev --legacy-peer-deps
             fi
             # start or restart with pm2
-            # prefer ecosystem if present
             if [ -f ecosystem.config.js ]; then
               pm2 startOrReload ecosystem.config.js --env production || pm2 start ecosystem.config.js --env production
             else
