@@ -32,7 +32,6 @@ export function GameProvider({ children }: React.PropsWithChildren) {
 
   useEffect(() => {
     socket.on('updateGameState', ({ gameState }) => {
-      console.log('updateGameState', gameState) // FOR DEV
       setGameState(gameState)
     })
 

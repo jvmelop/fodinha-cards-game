@@ -3,7 +3,13 @@ import { ServerToClientEvents, ClientToServerEvents } from './types/socketTypes'
 
 const hostname = window.location.hostname
 
-// const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(`http://${hostname}:${process.env.PORT || 8000}`)
-const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(`https://${hostname}`)
+const isDev =
+  (typeof process !== 'undefined' && process.env && process.env.NODE_ENV !== 'production') ||
+  hostname === 'localhost' ||
+  hostname === '127.0.0.1'
+
+const url = isDev ? `http://${hostname}:${process.env.REACT_APP_SERVER_PORT || '8000'}` : window.location.origin
+
+const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(url)
 
 export default socket

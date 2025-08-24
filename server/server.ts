@@ -7,6 +7,9 @@ import bodyParser from 'body-parser'
 import { Server } from 'socket.io'
 import GameManager from './GameManager'
 import { ClientToServerEvents, ServerToClientEvents } from '../src/types/socketTypes'
+import dotenv from 'dotenv'
+
+dotenv.config()
 
 const app = express()
 
@@ -297,7 +300,7 @@ io.on('connection', (socket) => {
   }
 })
 
-const port = process.env.PORT || 8000
+const port = process.env.REACT_APP_SERVER_PORT || 8000
 
 server.listen(port, () => {
   console.log(`Server is listening on port ${port}`)
