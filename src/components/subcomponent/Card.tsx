@@ -1,7 +1,9 @@
 'use client'
-import React from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import React, { ElementType } from 'react'
 import CardImages from '../../utils/CardImages'
+import { AnimatePresence as _AnimatePresence, motion } from "framer-motion"
+
+const AnimatePresence = _AnimatePresence as ElementType
 
 type Animation = { opacity?: 0 }
 

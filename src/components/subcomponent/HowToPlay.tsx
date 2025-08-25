@@ -1,10 +1,12 @@
 'use client'
-import React, { useState } from 'react'
+import React, { ElementType, useState } from 'react'
 import { Form, Button, Accordion, Image } from 'react-bootstrap'
 
 import DOMPurify from 'dompurify'
 
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence as _AnimatePresence, motion } from "framer-motion"
+
+const AnimatePresence = _AnimatePresence as ElementType
 
 const HowToPlay = () => {
   const [showMenu, setShowMenu] = useState(false)
