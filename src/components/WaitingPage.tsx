@@ -1,14 +1,14 @@
-'use client'
-import React, { useState, useEffect, useCallback } from 'react'
-import { motion } from 'framer-motion'
-import { useNavigate, useParams } from 'react-router-dom'
-import { Button, Container } from 'react-bootstrap'
+"use client"
+import { motion } from "framer-motion"
+import React, { useCallback, useEffect, useState } from "react"
+import { Button, Container } from "react-bootstrap"
+import { useNavigate, useParams } from "react-router-dom"
 
-import socket from '../socket'
-import useGame from '../hooks/useGame'
-import useToast from '../hooks/useToast'
-import { GameStateEnum } from '../types/gameTypes'
-import CopyIcon from './subcomponent/svg/CopyIcon'
+import useGame from "../hooks/useGame"
+import useToast from "../hooks/useToast"
+import socket from "../socket"
+import { GameStateEnum } from "../types/gameTypes"
+import CopyIcon from "./subcomponent/svg/CopyIcon"
 
 const WaitingPage = () => {
   const navigate = useNavigate()
@@ -21,7 +21,7 @@ const WaitingPage = () => {
   const [startLoading, setStartLoading] = useState(false)
 
   const leave = useCallback(() => {
-    socket.emit('leaveGameRoom', () => {})
+    socket.emit("leaveGameRoom", () => {})
     navigate(`/`)
   }, [navigate])
 
@@ -39,21 +39,21 @@ const WaitingPage = () => {
   }, [gameState, gameID, leave, navigate])
 
   useEffect(() => {
-    socket.on('canStartGame', ({ canStartGame }) => setStartEnabled(canStartGame))
+    socket.on("canStartGame", ({ canStartGame }) => setStartEnabled(canStartGame))
 
     return () => {
-      socket.off('canStartGame')
+      socket.off("canStartGame")
     }
   })
 
   const handleStartGame = () => {
-    socket.emit('startGame')
+    socket.emit("startGame")
     setStartLoading(true)
   }
 
   const handleCopy = () => {
     navigator.clipboard.writeText(`${gameID}`)
-    toast(`Game Code ${gameID} copied!`, 'success', 5000)
+    toast(`Game Code ${gameID} copied!`, "success", 5000)
   }
 
   if (!gameState || gameID !== gameState.gameID) {
@@ -69,7 +69,7 @@ const WaitingPage = () => {
             <div key={index} className="player-name-item">
               <span>{index + 1}.</span>
               <strong>{name}</strong>
-              {index === 0 ? '👑' : ''}
+              {index === 0 ? "👑" : ""}
             </div>
           ))}
         </div>
@@ -97,7 +97,7 @@ const WaitingPage = () => {
             onClick={handleStartGame}
             name="join"
           >
-            {startEnabled ? (startLoading ? 'STARTING...' : 'START GAME') : 'WAITING FOR PLAYERS...'}
+            {startEnabled ? (startLoading ? "STARTING..." : "START GAME") : "WAITING FOR PLAYERS..."}
           </Button>
         )}
       </Container>

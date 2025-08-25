@@ -1,10 +1,8 @@
-'use client'
-import React, { ElementType, useState } from 'react'
-import { Form, Button, Accordion, Image } from 'react-bootstrap'
-
-import DOMPurify from 'dompurify'
-
+"use client"
+import DOMPurify from "dompurify"
 import { AnimatePresence as _AnimatePresence, motion } from "framer-motion"
+import React, { ElementType, useState } from "react"
+import { Accordion, Button, Form, Image } from "react-bootstrap"
 
 const AnimatePresence = _AnimatePresence as ElementType
 
@@ -21,7 +19,7 @@ const HowToPlay = () => {
     image?: string
   }> = [
     {
-      title: 'INTRODUCTION',
+      title: "INTRODUCTION",
       content: `Fodinha is a game that can be played by 2 to 6 players. <br>
       Each player starts the game with five cards, which correspond to their lives. <br>
       The deck is placed face down in the center of the table. <br>
@@ -29,7 +27,7 @@ const HowToPlay = () => {
       The last player left with cards is the winner.`,
     },
     {
-      title: 'HOW TO PLAY',
+      title: "HOW TO PLAY",
       content: `At the beginning of each turn a random card is drawn from the deck, which will indicate that the 4 cards
         that have the value immediately above this card will be the trump cards, which are the top 4 higher cards of that 
         turn. In other words, if a "5" is drawn, then the four "6" cards are the trump cards, and among them there is a
@@ -64,7 +62,7 @@ const HowToPlay = () => {
         Have a GOOD LUCK!`,
     },
     {
-      title: 'CARDS ORDER',
+      title: "CARDS ORDER",
       content: `From highest to lowest: <strong>3, 2, A, K, J, Q, 7, 6, 5, 4 </strong><br>
 Trump card suits order: ♣️ > <span style="color: red">♥️</span> > ♠️ > <span style="color: red">♦️</span>`,
     },
@@ -84,10 +82,10 @@ Trump card suits order: ♣️ > <span style="color: red">♥️</span> > ♠️
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             exit={{ scale: 0, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 17 }}
+            transition={{ type: "spring", stiffness: 200, damping: 17 }}
           >
             <div className="close" onClick={toggleMenu}></div>
-            <div className="h3 mt-4 mb-4" style={{ color: 'white' }}>
+            <div className="h3 mt-4 mb-4" style={{ color: "white" }}>
               HOW TO PLAY
             </div>
             <Accordion defaultActiveKey="0">
@@ -100,9 +98,9 @@ Trump card suits order: ♣️ > <span style="color: red">♥️</span> > ♠️
                         className="float-start mr-5"
                         alt={`image-${index}`}
                         style={{
-                          maxWidth: '400px',
-                          marginRight: '18px',
-                          border: '2px solid black',
+                          maxWidth: "400px",
+                          marginRight: "18px",
+                          border: "2px solid black",
                         }}
                         src={item.image}
                       ></Image>

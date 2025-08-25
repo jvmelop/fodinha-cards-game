@@ -1,4 +1,4 @@
-import { CardAPI } from './deckTypes'
+import { CardAPI } from "./deckTypes"
 
 export interface Card extends CardAPI {
   secretID: string
@@ -20,32 +20,32 @@ export interface Player {
   readyForNewTurn: boolean
 }
 
-export interface PlayerClientSide extends Omit<Player, 'cards'> {
+export interface PlayerClientSide extends Omit<Player, "cards"> {
   cards: CardClientSide[]
 }
 
 export enum GameStateEnum {
-  Creating = 'Creating',
-  Guesses = 'Guesses',
-  PlayingCards = 'PlayingCards',
-  RoundEnded = 'RoundEnded',
-  TurnEnded = 'TurnEnded',
-  GameEnded = 'GameEnded',
+  Creating = "Creating",
+  Guesses = "Guesses",
+  PlayingCards = "PlayingCards",
+  RoundEnded = "RoundEnded",
+  TurnEnded = "TurnEnded",
+  GameEnded = "GameEnded",
 }
 
-export type PlayedCard<S extends 'client' | 'server'> = {
-  card: S extends 'server' ? Card : CardClientSide
+export type PlayedCard<S extends "client" | "server"> = {
+  card: S extends "server" ? Card : CardClientSide
   player: { socketID: string; name: string }
 }
 
-export type TurnRoundInfo<S extends 'server' | 'client'> = {
+export type TurnRoundInfo<S extends "server" | "client"> = {
   playedCards: PlayedCard<S>[]
   winnerID: string | null
   starterID: string
 } | null
 
-export type TurnInfo<S extends 'server' | 'client'> = {
-  powerCard: S extends 'server' ? CardAPI : string
+export type TurnInfo<S extends "server" | "client"> = {
+  powerCard: S extends "server" ? CardAPI : string
   rounds: Record<string, TurnRoundInfo<S>>
 }
 
@@ -59,6 +59,6 @@ export interface GameStateForPlayer {
   currentRound: number
   currentTurn: number
   currentState: GameStateEnum
-  currentTurnInfo: TurnInfo<'client'>
+  currentTurnInfo: TurnInfo<"client">
   gameWinnerID: string | null
 }

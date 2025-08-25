@@ -1,10 +1,10 @@
-import useGame from '../../hooks/useGame'
+import useGame from "../../hooks/useGame"
 
 const suits = {
-  C: '♣️',
-  H: '♥️',
-  D: '♦️',
-  S: '♠️',
+  C: "♣️",
+  H: "♥️",
+  D: "♦️",
+  S: "♠️",
 }
 
 interface Props {
@@ -16,18 +16,18 @@ interface Props {
 const MiniPlayedCard = ({ socketID, cardCode, big }: Props) => {
   const { getPlayerNameAndColor } = useGame()
 
-  const { color } = socketID ? getPlayerNameAndColor(socketID) : { color: 'white' }
+  const { color } = socketID ? getPlayerNameAndColor(socketID) : { color: "white" }
 
-  const className = `mini-played-card ${big ? 'big' : ''}`
+  const className = `mini-played-card ${big ? "big" : ""}`
 
   if (!cardCode) {
-    return <div className={className} style={{ borderColor: 'lightgrey', backgroundColor: 'grey' }}></div>
+    return <div className={className} style={{ borderColor: "lightgrey", backgroundColor: "grey" }}></div>
   }
 
-  const [value, suitInitial] = cardCode.split('') as [string, keyof typeof suits]
+  const [value, suitInitial] = cardCode.split("") as [string, keyof typeof suits]
 
   const suitSymbol = suits[suitInitial]
-  const suitColor = suitInitial === 'H' || suitInitial === 'D' ? 'red' : 'black'
+  const suitColor = suitInitial === "H" || suitInitial === "D" ? "red" : "black"
 
   return (
     <div className={className} style={{ borderColor: color, color: suitColor }}>

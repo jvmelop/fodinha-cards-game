@@ -1,7 +1,7 @@
-import { CardAPI } from '../src/types/deckTypes'
+import { CardAPI } from "../src/types/deckTypes"
 
-export const cardValues = ['4', '5', '6', '7', 'Q', 'J', 'K', 'A', '2', '3']
-const cardSuits = ['S', 'D', 'C', 'H']
+export const cardValues = ["4", "5", "6", "7", "Q", "J", "K", "A", "2", "3"]
+const cardSuits = ["S", "D", "C", "H"]
 const cardCodes = cardValues.flatMap((value) => cardSuits.map((suit) => `${value}${suit}`))
 
 const cardMapFunction = (code: string): CardAPI => {
@@ -32,7 +32,7 @@ export default class CardDeck {
 
   public drawCards(count: number): CardAPI[] {
     if (!this.deck || this.deck.length < count) {
-      throw new Error('Not enough cards in the deck or invalid deck ID')
+      throw new Error("Not enough cards in the deck or invalid deck ID")
     }
     const drawnCards = this.deck.splice(0, count)
 

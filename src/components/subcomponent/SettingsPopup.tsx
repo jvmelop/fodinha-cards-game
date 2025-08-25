@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react'
-import useGame from '../../hooks/useGame'
+import React, { useEffect, useRef, useState } from "react"
+
+import useGame from "../../hooks/useGame"
 
 function SettingsPopup() {
   const [isOpen, setIsOpen] = useState(false)
@@ -27,13 +28,13 @@ function SettingsPopup() {
     }
 
     if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside)
+      document.addEventListener("mousedown", handleClickOutside)
     } else {
-      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener("mousedown", handleClickOutside)
     }
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener("mousedown", handleClickOutside)
     }
   }, [isOpen])
 
@@ -55,7 +56,7 @@ function SettingsPopup() {
               <li className="setting-item">
                 <span>Auto Ready</span>
                 <label className="switch">
-                  <input type="checkbox" checked={playerSettings['auto-ready']} onChange={() => handleToggle('auto-ready')} />
+                  <input type="checkbox" checked={playerSettings["auto-ready"]} onChange={() => handleToggle("auto-ready")} />
                   <span className="slider"></span>
                 </label>
               </li>
@@ -64,8 +65,8 @@ function SettingsPopup() {
                 <label className="switch">
                   <input
                     type="checkbox"
-                    checked={playerSettings['auto-play-alone']}
-                    onChange={() => handleToggle('auto-play-alone')}
+                    checked={playerSettings["auto-play-alone"]}
+                    onChange={() => handleToggle("auto-play-alone")}
                   />
                   <span className="slider"></span>
                 </label>

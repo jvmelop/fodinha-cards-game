@@ -1,14 +1,14 @@
-'use client'
-import React, { useEffect, useRef } from 'react'
-import { Button } from 'react-bootstrap'
+"use client"
+import React, { useEffect, useRef } from "react"
+import { Button } from "react-bootstrap"
 
-import Card from './Card'
-import socket from '../../socket'
-import { GameStateEnum, PlayerClientSide } from '../../types/gameTypes'
-import GuessInput from './GuessInput'
-import useGame from '../../hooks/useGame'
-import PlayerName from './PlayerName'
-import SettingsPopup from './SettingsPopup'
+import useGame from "../../hooks/useGame"
+import socket from "../../socket"
+import { GameStateEnum, PlayerClientSide } from "../../types/gameTypes"
+import Card from "./Card"
+import GuessInput from "./GuessInput"
+import PlayerName from "./PlayerName"
+import SettingsPopup from "./SettingsPopup"
 
 interface Props {
   playerState: PlayerClientSide
@@ -33,13 +33,13 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
   const lostCards = turnEnded ? Math.min(5, Math.abs(playerState.roundsWon - playerState.initialGuess)) : 0
   const cardsHadBefore = turnEnded ? playerState.countInitialCards + lostCards : 0
 
-  const playerString = isPlayer ? 'player' : 'opponent'
+  const playerString = isPlayer ? "player" : "opponent"
 
   const outlineColor = getPlayerNameAndColor(playerState.socketID).color
 
   const guessUnset = playerState.initialGuess === -1
 
-  const handleGuessSelection = (guessValue: number) => askGuess && socket.emit('playerGuess', { guessValue })
+  const handleGuessSelection = (guessValue: number) => askGuess && socket.emit("playerGuess", { guessValue })
 
   const playCardPrevCondition = useRef(false)
   const readyPrevCondition = useRef(false)
@@ -47,7 +47,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
   // Auto play last round setting
   useEffect(() => {
     const canAutoSetReady =
-      playerSettings['auto-play-alone'] &&
+      playerSettings["auto-play-alone"] &&
       canClickCard &&
       !!(
         playerState.cards.length === 1 ||
@@ -55,7 +55,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
       )
 
     if (!playCardPrevCondition.current && canAutoSetReady) {
-      socket.emit('cardSelected', { cardSecretID: playerState.cards[0]!.secretID })
+      socket.emit("cardSelected", { cardSecretID: playerState.cards[0]!.secretID })
     }
 
     playCardPrevCondition.current = canAutoSetReady
@@ -64,33 +64,33 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
   // Auto ready setting
   useEffect(() => {
     const canAutoPlayCard =
-      playerSettings['auto-ready'] && isPlayer && currentState === GameStateEnum.TurnEnded && !playerState.readyForNewTurn
+      playerSettings["auto-ready"] && isPlayer && currentState === GameStateEnum.TurnEnded && !playerState.readyForNewTurn
 
     if (!readyPrevCondition.current && canAutoPlayCard) {
-      socket.emit('playerReady')
+      socket.emit("playerReady")
     }
 
     readyPrevCondition.current = canAutoPlayCard
   }, [isPlayer, currentState, playerSettings, playerState.readyForNewTurn])
 
   return (
-    <div className={`player-container ${isPlayer ? 'player' : ''} ${activeClass ? 'turn' : ''}`} style={{ outlineColor }}>
+    <div className={`player-container ${isPlayer ? "player" : ""} ${activeClass ? "turn" : ""}`} style={{ outlineColor }}>
       <div className="player-info">
         <span>
           Name: <PlayerName socketID={playerState.socketID} />
         </span>
-        {isDealer ? <div className="dealer">D</div> : ''}
+        {isDealer ? <div className="dealer">D</div> : ""}
         <span>
-          Life remaining: {turnEnded && lostCards > 0 ? `${cardsHadBefore} →` : ''} {playerState.countInitialCards}
+          Life remaining: {turnEnded && lostCards > 0 ? `${cardsHadBefore} →` : ""} {playerState.countInitialCards}
         </span>
-        {isDead && guessUnset ? null : <span>Rounds to win: {guessUnset ? '...' : playerState.initialGuess}</span>}
+        {isDead && guessUnset ? null : <span>Rounds to win: {guessUnset ? "..." : playerState.initialGuess}</span>}
         {!isDead && <span>Rounds won: {playerState.roundsWon}</span>}
         <span></span>
-        {turnEnded && <span className={'lost-cards'}>Lost cards: {Math.min(lostCards, 5)}</span>}
+        {turnEnded && <span className={"lost-cards"}>Lost cards: {Math.min(lostCards, 5)}</span>}
         <div className="d-flex mt-auto">
           {askGuess && <GuessInput handleSubmit={handleGuessSelection} />}
           {showReadyButton && (
-            <Button onClick={() => socket.emit('playerReady')} disabled={playerState.readyForNewTurn}>
+            <Button onClick={() => socket.emit("playerReady")} disabled={playerState.readyForNewTurn}>
               Ready
             </Button>
           )}
@@ -107,7 +107,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
               key={index}
               cardID={`${playerString}|${playerState.socketID}|${card.secretID}`}
               cardCode={card.cardCode}
-              onClick={() => canClickCard && socket.emit('cardSelected', { cardSecretID: card.secretID })}
+              onClick={() => canClickCard && socket.emit("cardSelected", { cardSecretID: card.secretID })}
               enableHover={canClickCard}
             ></Card>
           ))

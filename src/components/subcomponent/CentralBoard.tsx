@@ -1,16 +1,15 @@
-'use client'
-import React, { useEffect, useRef, useState } from 'react'
-import { Col, Row } from 'react-bootstrap'
+"use client"
+import React, { useEffect, useRef, useState } from "react"
+import { Col, Row } from "react-bootstrap"
 
-import Card from './Card'
-import MiniPlayedCard from './MiniPlayedCard'
-import useGame from '../../hooks/useGame'
-import PlayerName from './PlayerName'
-import { GameStateEnum } from '../../types/gameTypes'
-
-import playCardSound from '../../assets/audio/play-card.wav'
-import winnerSound from '../../assets/audio/winner.wav'
-import srcMediaHandler from '../../utils/mediaSRCHandler'
+import playCardSound from "../../assets/audio/play-card.wav"
+import winnerSound from "../../assets/audio/winner.wav"
+import useGame from "../../hooks/useGame"
+import { GameStateEnum } from "../../types/gameTypes"
+import srcMediaHandler from "../../utils/mediaSRCHandler"
+import Card from "./Card"
+import MiniPlayedCard from "./MiniPlayedCard"
+import PlayerName from "./PlayerName"
 
 const InfoPanel = () => {
   const { gameState } = useGame()
@@ -27,7 +26,7 @@ const InfoPanel = () => {
         Object.entries(roundsInfo).map(([roundKey, roundInfo]) => {
           if (!roundInfo) return <></>
 
-          const roundNumber = Number(roundKey.split('-')[1])
+          const roundNumber = Number(roundKey.split("-")[1])
 
           return (
             <div key={roundKey} className="info-panel-row">
@@ -55,19 +54,19 @@ const Deck = () => {
 
   return (
     <div id="deck-container">
-      <div id="deck" style={{ display: 'grid' }} className="p-2 p-md-4">
+      <div id="deck" style={{ display: "grid" }} className="p-2 p-md-4">
         {Array.from({ length: Math.min(remainingCards, 5) }, (_, index) => {
           const offset = 0.3 * index
           return (
             <div
               key={`deck-card-column-${index + 1}`}
               style={{
-                scrollbarWidth: 'none',
+                scrollbarWidth: "none",
                 width: `50%`,
                 marginTop: `${-offset}vh`,
                 marginLeft: `${offset}vw`,
-                gridColumn: '1',
-                gridRow: '1',
+                gridColumn: "1",
+                gridRow: "1",
               }}
             >
               <Card cardID={`deck-card-${index + 1}`} />

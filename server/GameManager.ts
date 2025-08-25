@@ -1,18 +1,18 @@
-import CardDeck, { cardValues } from './deck'
-import { Player, GameStateEnum, TurnInfo, GameStateForPlayer, PlayerClientSide, PlayedCard } from '../src/types/gameTypes'
-import { CardAPI } from '../src/types/deckTypes'
+import { CardAPI } from "../src/types/deckTypes"
+import { GameStateEnum, GameStateForPlayer, PlayedCard, Player, PlayerClientSide, TurnInfo } from "../src/types/gameTypes"
+import CardDeck, { cardValues } from "./deck"
 
 export default class GameManager {
   private deck = new CardDeck()
   private readonly players: Record<string, Player> = {}
-  private dealerID = '' // Will be set on startGame()
+  private dealerID = "" // Will be set on startGame()
   private waitedPlayerID: string | null = null
   private currentRound = 0
   private currentTurn = 0
   private currentState: GameStateEnum = GameStateEnum.Creating
   private gameWinnerID: string | null = null
 
-  private currentTurnInfo: TurnInfo<'server'> = { rounds: {}, powerCard: { code: '', suit: '', value: '' } } as const
+  private currentTurnInfo: TurnInfo<"server"> = { rounds: {}, powerCard: { code: "", suit: "", value: "" } } as const
 
   constructor(
     public gameID: string,
@@ -59,7 +59,7 @@ export default class GameManager {
   }
 
   public async startGame() {
-    if (this.arrPlayers.length < 2) throw new Error('GameManager - At least two players are required')
+    if (this.arrPlayers.length < 2) throw new Error("GameManager - At least two players are required")
 
     const lastGameWinner = this.gameWinnerID
 
@@ -163,7 +163,7 @@ export default class GameManager {
       nextPlayerIndex = (nextPlayerIndex + 1) % this.arrPlayers.length
 
       if (nextPlayerIndex === playerIndex) {
-        throw new Error('getNextPlayer - No next player found')
+        throw new Error("getNextPlayer - No next player found")
       }
     }
 
@@ -199,7 +199,7 @@ export default class GameManager {
     player.initialGuess = guessValue
 
     if (this.canStartPlayingRounds()) {
-      if (player.socketID !== this.dealerID) throw new Error('setPlayerGuess - Dealer should be the last to guess')
+      if (player.socketID !== this.dealerID) throw new Error("setPlayerGuess - Dealer should be the last to guess")
 
       this.currentState = GameStateEnum.PlayingCards
       this.startNewRound()
@@ -222,7 +222,7 @@ export default class GameManager {
     if (this.currentState !== GameStateEnum.PlayingCards)
       throw new Error(`setWaitingForPlayerMove - Invalid game state (${this.currentState})`)
 
-    if (!this.waitedPlayerID) throw new Error('setWaitingForPlayerMove - No active player')
+    if (!this.waitedPlayerID) throw new Error("setWaitingForPlayerMove - No active player")
 
     // Se for o primeiro movimento do primeiro round, quem começa é depois do dealer
     if (isRoundFirstMove && this.currentRound === 1) {
@@ -236,7 +236,7 @@ export default class GameManager {
       const lastRoundKey = `round-${this.currentRound - 1}`
       const lastRoundInfo = this.currentTurnInfo.rounds[lastRoundKey]!
 
-      const playerID = lastRoundInfo.winnerID === 'DRAW' ? lastRoundInfo.starterID : lastRoundInfo.winnerID!
+      const playerID = lastRoundInfo.winnerID === "DRAW" ? lastRoundInfo.starterID : lastRoundInfo.winnerID!
       this.waitedPlayerID = this.getPlayerIfAvailableOrNext(playerID).socketID
       return
     }
@@ -295,7 +295,7 @@ export default class GameManager {
 
     player.cards = player.cards.filter((c) => c.secretID !== secretID)
 
-    const roundKey = `round-${this.currentRound}` as keyof TurnInfo<'server'>
+    const roundKey = `round-${this.currentRound}` as keyof TurnInfo<"server">
 
     if (!this.currentTurnInfo.rounds[roundKey]) {
       this.currentTurnInfo.rounds[roundKey] = { playedCards: [], winnerID: null, starterID: player.socketID }
@@ -305,11 +305,9 @@ export default class GameManager {
   }
 
   private determineRoundWinner() {
-    const roundKey = `round-${this.currentRound}` as keyof TurnInfo<'server'>
+    const roundKey = `round-${this.currentRound}` as keyof TurnInfo<"server">
 
     const playedCards = this.currentTurnInfo.rounds[roundKey]!.playedCards
-
-    /* eslint-disable dot-notation */
 
     const supremeValue = this.getSupremeCardValue(this.currentTurnInfo.powerCard)
 
@@ -325,8 +323,6 @@ export default class GameManager {
     card = playedCards.find(({ card }) => card.code === `${supremeValue}D`)
     if (card) return this.setWinner(roundKey, card.player.socketID)
 
-    /* eslint-enable dot-notation */
-
     const reverseCardValues = [...cardValues].reverse()
 
     for (const value of reverseCardValues) {
@@ -337,7 +333,7 @@ export default class GameManager {
       }
 
       if (winners.length > 1) {
-        return this.setWinner(roundKey, 'DRAW')
+        return this.setWinner(roundKey, "DRAW")
       }
     }
   }
@@ -351,7 +347,7 @@ export default class GameManager {
   private setWinner(roundKey: string, winnerID: string) {
     this.currentTurnInfo.rounds[roundKey]!.winnerID = winnerID
 
-    if (winnerID !== 'DRAW') {
+    if (winnerID !== "DRAW") {
       this.players[winnerID]!.roundsWon++
     }
   }
@@ -368,7 +364,11 @@ export default class GameManager {
 
     if (!allPlayersReady) return
 
-    this.currentState === GameStateEnum.GameEnded ? await this.startGame() : await this.startNewTurn()
+    if (this.currentState === GameStateEnum.GameEnded) {
+      await this.startGame()
+    } else {
+      await this.startNewTurn()
+    }
   }
 
   private async removePlayerCards() {
@@ -379,17 +379,17 @@ export default class GameManager {
     }
   }
 
-  public getGameStateForPlayer(socketID: string): Omit<GameStateForPlayer, 'idle'> {
+  public getGameStateForPlayer(socketID: string): Omit<GameStateForPlayer, "idle"> {
     if (!this.players[socketID]) throw new Error(`getGameStateForPlayer - Player ${socketID} not found`)
 
     const opponents = this.arrPlayers.filter((p) => p.socketID !== socketID).map((p) => this.playerToClientSide(p, false))
 
-    const currentTurnInfo: TurnInfo<'client'> = { powerCard: this.currentTurnInfo.powerCard.code, rounds: {} }
+    const currentTurnInfo: TurnInfo<"client"> = { powerCard: this.currentTurnInfo.powerCard.code, rounds: {} }
 
     for (const turnKey in this.currentTurnInfo.rounds) {
       const roundInfo = this.currentTurnInfo.rounds[turnKey]!
 
-      const playedCards: PlayedCard<'client'>[] = roundInfo.playedCards.map(({ card, player }) => ({
+      const playedCards: PlayedCard<"client">[] = roundInfo.playedCards.map(({ card, player }) => ({
         player,
         card: { secretID: card.secretID, cardCode: card.code },
       }))

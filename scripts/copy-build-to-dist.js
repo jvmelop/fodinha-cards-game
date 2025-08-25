@@ -1,13 +1,11 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
+const fs = require("fs")
+const path = require("path")
 
-const fs = require('fs')
-const path = require('path')
-
-const src = path.resolve(process.cwd(), 'build')
-const dest = path.resolve(process.cwd(), 'dist', 'build')
+const src = path.resolve(process.cwd(), "build")
+const dest = path.resolve(process.cwd(), "dist", "build")
 
 if (!fs.existsSync(src)) {
-  console.error('Client build not found. Run `npm run build` first.')
+  console.error("Client build not found. Run `npm run build` first.")
   process.exit(1)
 }
 
@@ -23,7 +21,7 @@ function copyRecursive(srcDir, dstDir) {
 
 try {
   copyRecursive(src, dest)
-  console.log('Copied client build ->', dest)
+  console.log("Copied client build ->", dest)
 } catch (err) {
   console.error(err)
   process.exit(1)

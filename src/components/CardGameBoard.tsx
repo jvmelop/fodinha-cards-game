@@ -1,16 +1,15 @@
-'use client'
-import React, { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+"use client"
+import React, { useEffect, useRef, useState } from "react"
+import { Col, Container, Row } from "react-bootstrap"
+import { useNavigate, useParams } from "react-router-dom"
 
-import useGame from '../hooks/useGame'
-import PlayerComponent from './subcomponent/PlayerComponent'
-import { Col, Container, Row } from 'react-bootstrap'
-import CentralBoard from './subcomponent/CentralBoard'
-import { GameStateEnum } from '../types/gameTypes'
-
-import dealingCardsSound from '../assets/audio/dealing-cards.wav'
-import gameOverSound from '../assets/audio/game-over.mp3'
-import srcMediaHandler from '../utils/mediaSRCHandler'
+import dealingCardsSound from "../assets/audio/dealing-cards.wav"
+import gameOverSound from "../assets/audio/game-over.mp3"
+import useGame from "../hooks/useGame"
+import { GameStateEnum } from "../types/gameTypes"
+import srcMediaHandler from "../utils/mediaSRCHandler"
+import CentralBoard from "./subcomponent/CentralBoard"
+import PlayerComponent from "./subcomponent/PlayerComponent"
 
 const CardGameBoard = () => {
   const { gameState } = useGame()

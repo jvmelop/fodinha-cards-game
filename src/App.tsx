@@ -1,13 +1,13 @@
-'use client'
-import React from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+"use client"
+import React from "react"
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
 
-import CreateGameForm from './components/CreateGameForm'
-import CardGameBoard from './components/CardGameBoard'
-import WaitingPage from './components/WaitingPage'
-import { GameProvider } from './contexts/GameContext'
-import { ToastProvider } from './contexts/ToastContext'
-import DisconnectionHandler from './components/subcomponent/DisconnectionHandler'
+import CardGameBoard from "./components/CardGameBoard"
+import CreateGameForm from "./components/CreateGameForm"
+import DisconnectionHandler from "./components/subcomponent/DisconnectionHandler"
+import WaitingPage from "./components/WaitingPage"
+import { GameProvider } from "./contexts/GameContext"
+import { ToastProvider } from "./contexts/ToastContext"
 
 function App() {
   return (

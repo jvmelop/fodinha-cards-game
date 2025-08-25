@@ -1,35 +1,35 @@
-'use client'
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Container, Form, Button, Row, Col } from 'react-bootstrap'
+"use client"
+import { motion } from "framer-motion"
+import React, { useState } from "react"
+import { Button, Col, Container, Form, Row } from "react-bootstrap"
+import { useNavigate } from "react-router-dom"
 
-import HowToPlay from './subcomponent/HowToPlay'
-import socket from '../socket'
-import useToast from '../hooks/useToast'
+import useToast from "../hooks/useToast"
+import socket from "../socket"
+import HowToPlay from "./subcomponent/HowToPlay"
 
 const CreateGameForm = () => {
   const navigate = useNavigate()
 
   const { toast } = useToast()
 
-  const [name, setName] = useState(localStorage.getItem('player-name') || '')
-  const [gameID, setGameID] = useState('')
+  const [name, setName] = useState(localStorage.getItem("player-name") || "")
+  const [gameID, setGameID] = useState("")
 
   // Handle the response for creating a room
   const handleSubmit: React.FormEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault()
 
-    if (name === '') {
-      showError('Please enter a valid name.')
+    if (name === "") {
+      showError("Please enter a valid name.")
       return
     }
 
     // @ts-expect-error correct
-    const isCreate = event.nativeEvent.submitter.name === 'create'
+    const isCreate = event.nativeEvent.submitter.name === "create"
 
     if (isCreate) {
-      socket.emit('createGameRoom', { name }, (response) => {
+      socket.emit("createGameRoom", { name }, (response) => {
         if (response.success) {
           const gameID = response.gameState.gameID
           navigate(`/waiting/${gameID}`, { state: name })
@@ -41,12 +41,12 @@ const CreateGameForm = () => {
       return
     }
 
-    if (gameID === '') {
-      showError('Please enter a valid game code.')
+    if (gameID === "") {
+      showError("Please enter a valid game code.")
       return
     }
 
-    socket.emit('joinGameRoom', { gameID, name }, (response) => {
+    socket.emit("joinGameRoom", { gameID, name }, (response) => {
       if (response.success) {
         navigate(`/waiting/${gameID}`, { state: name })
       } else {
@@ -57,12 +57,12 @@ const CreateGameForm = () => {
   }
 
   function showError(message: string) {
-    toast(message, 'error', 3000)
+    toast(message, "error", 3000)
   }
 
   function onNameInput(value: string) {
     setName(value)
-    localStorage.setItem('player-name', value)
+    localStorage.setItem("player-name", value)
   }
 
   return (
@@ -71,12 +71,12 @@ const CreateGameForm = () => {
         className="create-game-form-title"
         initial={{ scale: 0 }}
         animate={{ rotate: 360, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 17 }}
+        transition={{ type: "spring", stiffness: 200, damping: 17 }}
       >
         FODINHA!
       </motion.div>
       <motion.div initial={{ opacity: 0, scale: 1 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
-        <Form onSubmit={handleSubmit} style={{ maxWidth: '500px' }}>
+        <Form onSubmit={handleSubmit} style={{ maxWidth: "500px" }}>
           <Form.Group className="mb-4 text-left">
             <Form.Label className="create-game-form-label float-start">Player Name:</Form.Label>
             <Form.Control

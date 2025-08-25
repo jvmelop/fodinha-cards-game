@@ -1,14 +1,14 @@
-import express from 'express'
-import path from 'path'
-import cors from 'cors'
-import http from 'http'
-import crypto from 'crypto'
-import bodyParser from 'body-parser'
-import { Server } from 'socket.io'
-import GameManager from './GameManager'
-import { ClientToServerEvents, ServerToClientEvents } from '../src/types/socketTypes'
-import dotenv from 'dotenv'
-import serveStaticFiles from './serveStaticFiles'
+import bodyParser from "body-parser"
+import cors from "cors"
+import crypto from "crypto"
+import dotenv from "dotenv"
+import express from "express"
+import http from "http"
+import { Server } from "socket.io"
+
+import { ClientToServerEvents, ServerToClientEvents } from "../src/types/socketTypes"
+import GameManager from "./GameManager"
+import serveStaticFiles from "./serveStaticFiles"
 
 dotenv.config()
 
@@ -21,11 +21,11 @@ app.use(bodyParser.json())
 const server = http.createServer(app)
 
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
-  cors: { origin: '*' },
+  cors: { origin: "*" },
 })
 
 // Serve the static files from the React app
-if (process.env.NODE_ENV === 'production') {
+if (process.env.NODE_ENV === "production") {
   serveStaticFiles(app)
 }
 
@@ -45,7 +45,7 @@ function broadcastGameUpdate(gameManager: GameManager, socketToIgnore?: string) 
   gameManager.arrPlayers.forEach((player) => {
     if (socketToIgnore && player.socketID === socketToIgnore) return
 
-    io.to(player.socketID).emit('updateGameState', {
+    io.to(player.socketID).emit("updateGameState", {
       gameState: gameManager.getGameStateForPlayer(player.socketID),
     })
   })
@@ -62,13 +62,13 @@ function broadcastEvent<K extends keyof ServerToClientEvents>(
 }
 
 // IO handler for new socket connection
-io.on('connection', (socket) => {
+io.on("connection", (socket) => {
   console.log(`Socket ${socket.id} connected.`)
 
   // Event handler for creating a game room
-  socket.on('createGameRoom', async ({ name }, callback) => {
+  socket.on("createGameRoom", async ({ name }, callback) => {
     try {
-      const gameID = crypto.randomBytes(3).toString('hex')
+      const gameID = crypto.randomBytes(3).toString("hex")
       const gameManager = new GameManager(gameID, socket.id, name)
 
       socketToGameMap[socket.id] = gameID
@@ -84,14 +84,14 @@ io.on('connection', (socket) => {
   })
 
   // Event handler for joining a game room
-  socket.on('joinGameRoom', ({ gameID, name }, callback) => {
+  socket.on("joinGameRoom", ({ gameID, name }, callback) => {
     try {
       const gameManager = games[gameID]
 
       if (!gameID || !gameManager) {
         callback({
           success: false,
-          error: new Error('Game does not exist.'),
+          error: new Error("Game does not exist."),
         })
         return
       }
@@ -107,21 +107,21 @@ io.on('connection', (socket) => {
 
       callback({ gameState: gameManager.getGameStateForPlayer(socket.id), success: true })
 
-      io.to(gameManager.ownerID).emit('canStartGame', { canStartGame: gameManager.canStartGame() })
+      io.to(gameManager.ownerID).emit("canStartGame", { canStartGame: gameManager.canStartGame() })
     } catch (error) {
       callback({ error: error as Error, success: false })
     }
   })
 
   // Event handler for leaving a game room
-  socket.on('leaveGameRoom', (callback) => {
+  socket.on("leaveGameRoom", (callback) => {
     try {
       const gameManager = getPlayerGame(socket.id)
 
       if (!gameManager) {
         callback({
           success: false,
-          error: new Error('Game does not exist.'),
+          error: new Error("Game does not exist."),
         })
         return
       }
@@ -134,7 +134,7 @@ io.on('connection', (socket) => {
     }
   })
 
-  socket.on('startGame', async () => {
+  socket.on("startGame", async () => {
     try {
       const gameManager = getPlayerGame(socket.id)
 
@@ -154,7 +154,7 @@ io.on('connection', (socket) => {
     }
   })
 
-  socket.on('cardSelected', async ({ cardSecretID }) => {
+  socket.on("cardSelected", async ({ cardSecretID }) => {
     try {
       const gameManager = getPlayerGame(socket.id)
 
@@ -178,7 +178,7 @@ io.on('connection', (socket) => {
     }
   })
 
-  socket.on('playerGuess', async ({ guessValue }) => {
+  socket.on("playerGuess", async ({ guessValue }) => {
     try {
       const gameManager = getPlayerGame(socket.id)
 
@@ -194,7 +194,7 @@ io.on('connection', (socket) => {
     }
   })
 
-  socket.on('playerReady', async () => {
+  socket.on("playerReady", async () => {
     try {
       const gameManager = getPlayerGame(socket.id)
 
@@ -211,7 +211,7 @@ io.on('connection', (socket) => {
   })
 
   // Event handler for when a socket disconnects
-  socket.on('disconnect', () => {
+  socket.on("disconnect", () => {
     try {
       const gameManager = getPlayerGame(socket.id)
 
@@ -221,7 +221,7 @@ io.on('connection', (socket) => {
       }
 
       if (gameManager.hasStarted || gameManager.ownerID === socket.id) {
-        killGame(new Error(gameManager.hasStarted ? 'A player has left the game' : 'The owner left the room.'), false)
+        killGame(new Error(gameManager.hasStarted ? "A player has left the game" : "The owner left the room."), false)
       } else {
         removePlayerFromWaiting(gameManager)
         broadcastGameUpdate(gameManager, socket.id)
@@ -238,13 +238,15 @@ io.on('connection', (socket) => {
 
     delete socketToGameMap[socket.id]
     delete games[gameManager.gameID]
-    broadcastEvent(gameManager, 'gameClosed', {
+    broadcastEvent(gameManager, "gameClosed", {
       message: err.message,
       gameState: gameManager.getGameStateForPlayer(socket.id),
     })
 
-    log && console.log('\nERROR! Game', gameManager.gameID)
-    log && console.error(err)
+    if (log) {
+      console.log("\nERROR! Game", gameManager.gameID)
+      console.error(err)
+    }
   }
 
   async function removePlayerFromWaiting(gameManager: GameManager) {
@@ -258,7 +260,7 @@ io.on('connection', (socket) => {
 
     broadcastGameUpdate(gameManager, socket.id)
 
-    io.to(gameManager.ownerID).emit('canStartGame', { canStartGame: gameManager.canStartGame() })
+    io.to(gameManager.ownerID).emit("canStartGame", { canStartGame: gameManager.canStartGame() })
   }
 })
 

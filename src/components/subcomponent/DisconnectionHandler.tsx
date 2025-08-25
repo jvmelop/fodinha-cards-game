@@ -1,17 +1,17 @@
-'use client'
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router'
+"use client"
+import { useEffect } from "react"
+import { useNavigate } from "react-router"
 
-import socket from '../../socket'
-import useToast from '../../hooks/useToast'
+import useToast from "../../hooks/useToast"
+import socket from "../../socket"
 
 const DisconnectionHandler = () => {
   const navigate = useNavigate()
   const { toast } = useToast()
 
   useEffect(() => {
-    socket.on('gameClosed', ({ message }) => {
-      toast(message, 'error', 5000)
+    socket.on("gameClosed", ({ message }) => {
+      toast(message, "error", 5000)
 
       setTimeout(() => {
         navigate(`/`)
@@ -19,7 +19,7 @@ const DisconnectionHandler = () => {
     })
 
     return () => {
-      socket.off('gameClosed')
+      socket.off("gameClosed")
     }
   })
 

@@ -1,4 +1,4 @@
-import { GameStateForPlayer } from './gameTypes'
+import { GameStateForPlayer } from "./gameTypes"
 
 type CreateGameRoomResponse = { gameState: GameStateForPlayer; success: true } | { error: Error; success: false }
 type JoinGameRoomResponse = { gameState: GameStateForPlayer; success: true } | { error: Error; success: false }
