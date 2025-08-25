@@ -60,7 +60,6 @@ jobs:
             mkdir -p "$APP_DIR"
             cd "$APP_DIR"
             tar -xzf deploy.tar.gz -C "$APP_DIR"
-            rm -f deploy.tar.gz
             # install only production deps, avoid strict peer resolution errors
             if [ -f package-lock.json ]; then
               npm ci --omit=dev --legacy-peer-deps
