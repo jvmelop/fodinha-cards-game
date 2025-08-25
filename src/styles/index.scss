@@ -1,18 +1,15 @@
-/* import the following css: font-awesome/css/font-awesome.min.css */
-/* @import 'font-awesome/css/font-awesome.min.css'; */
-
-@import "./App.scss";
-@import "./CardGameBoard.scss";
-@import "./CreateGameForm.scss";
-@import "./WaitingPage.scss";
-@import "./Toast.scss";
-@import "./Card.scss";
-@import "./PlayerComponent.scss";
-@import "./CentralBoard.scss";
-@import "./GuessInput.scss";
-@import "./MiniPlayedCard.scss";
-@import "./PlayerName.scss";
-@import "./SettingsPopup.scss";
+@use "./App.scss";
+@use "./CardGameBoard.scss";
+@use "./CreateGameForm.scss";
+@use "./WaitingPage.scss";
+@use "./Toast.scss";
+@use "./Card.scss";
+@use "./PlayerComponent.scss";
+@use "./CentralBoard.scss";
+@use "./GuessInput.scss";
+@use "./MiniPlayedCard.scss";
+@use "./PlayerName.scss";
+@use "./SettingsPopup.scss";
 
 body {
   margin: 0;
