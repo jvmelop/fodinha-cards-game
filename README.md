@@ -9,6 +9,7 @@ This is a simple web-based multiplayer implementation of the Fodinha card trick 
 
 ## Table of Contents
 - [Live Demo](#live-demo)
+- [Screenshots](#screenshots)
 - [How To Play](#how-to-play)
 - [Installation](#installation)
 - [Scaling Model](#scaling-model)
@@ -21,6 +22,20 @@ This is a simple web-based multiplayer implementation of the Fodinha card trick 
 [Play Fodinha](https://fodinha-cards-game-production.up.railway.app).
 
 > This demo runs on a free server with limited monthly usage and may be unavailable.
+
+## Screenshots
+
+### Home screen
+
+![Home screen for creating or finding a room](docs/screenshots/home.png)
+
+### Room lobby
+
+![Lobby for an existing room](docs/screenshots/lobby.png)
+
+### Gameplay
+
+![In-game screen](docs/screenshots/room.png)
 
 ## How To Play
 
