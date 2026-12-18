@@ -106,7 +106,6 @@ Run one server instance until measurements show it needs more capacity. Multiple
 - [X] Implement a promise delay function to replace the timeout function in the server.
 - [X] Implement an end animation that moves the card trick towards the winning player.
 - [X] Fix a mismatch between the client's perception and the received game state when clicking a card too fast.
-- [ ] Choose and document a public hosting target for the demo.
 - [ ] Make the objects follow the SOLID principles. 
 - [ ] Add sound effects for card draw and card placement.
 - [ ] Handle disconnects and allow the disconnecting player to return to a game after a set period.
