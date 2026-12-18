@@ -54,7 +54,7 @@ These improvements strengthen the current model without requiring multiple serve
 
 ### Runtime and deployment maintenance
 
-- Update the pinned Node.js 18.20.2 runtime and CI configuration to a supported LTS release after checking compatibility with the current build toolchain.
+- [X] Update the runtime and manual workflows to Node.js 22 (minimum 22.12.0), required by the current build toolchain.
 
 ### Protect game behavior with checks
 

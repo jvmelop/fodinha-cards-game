@@ -103,16 +103,21 @@ Run one server instance until measurements show it needs more capacity. Multiple
 - **freepd**: Free-public domain music used for the background. The track used for the project was "Martini Sunset". (The music can be found at: https://freepd.com/misc.php)
 
 ## Areas for Improvement
+
+### Code and implementation
+- [X] Replace Create React App and resolve the vulnerabilities reported by `npm audit`.
+- [X] Replace the server timeout with a promise-based delay.
+- [X] Fix the client/server game-state mismatch when a card is clicked too quickly.
+- [ ] Refactor objects and modules to follow SOLID principles and clarify responsibilities.
+- [ ] Preload card image assets to reduce delays during play.
+- [ ] Measure card entrance positions with an effect instead of recalculating them on every render.
+
+### Gameplay and player experience
 - [X] Animate the waiting page.
 - [X] Include a tutorial or help section for new players.
-- [X] Develop a mobile-responsive version of the game.
-- [X] Implement a promise delay function to replace the timeout function in the server.
-- [X] Implement an end animation that moves the card trick towards the winning player.
-- [X] Fix a mismatch between the client's perception and the received game state when clicking a card too fast.
-- [ ] Make the objects follow the SOLID principles. 
-- [ ] Add sound effects for card draw and card placement.
-- [ ] Handle disconnects and allow the disconnecting player to return to a game after a set period.
-- [ ] Preload card image assets for faster load times.
-- [ ] Implement a CPU opponent for single-player interaction.
-- [ ] Clean up the code in general, remove deprecated packages, make the code more user-readable.
-- [ ] Implement a useEffect when moving the cards to a new location, rather than calling the function continuously. 
+- [X] Play sounds when placing cards.
+- [ ] Play more sound effects: player joined, player left, game started, dealing cards, round winner, game winner, game loser.
+- [ ] Animate the played cards moving toward the winning player.
+- [ ] Make the game mobile-responsive.
+- [ ] Let disconnected players return to their game within a defined period.
+- [ ] Add an intelligent CPU opponent for single-player games.
