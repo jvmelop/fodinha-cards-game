@@ -27,15 +27,15 @@ This is a simple web-based multiplayer implementation of the Fodinha card trick 
 
 ### Home screen
 
-![Home screen for creating or finding a room](docs/screenshots/home.png)
+<img src="docs/screenshots/home.png" alt="Home screen for creating or finding a room" width="600">
 
 ### Room lobby
 
-![Lobby for an existing room](docs/screenshots/lobby.png)
+<img src="docs/screenshots/lobby.png" alt="Lobby for an existing room" width="600">
 
 ### Gameplay
 
-![In-game screen](docs/screenshots/room.png)
+<img src="docs/screenshots/room.png" alt="In-game screen" width="600">
 
 ## How To Play
 
