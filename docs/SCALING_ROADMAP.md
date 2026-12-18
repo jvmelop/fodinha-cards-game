@@ -12,6 +12,14 @@ This document describes a staged path from the current portfolio demo to a more 
 
 See [server/server.ts](../server/server.ts), [server/GameManager.ts](../server/GameManager.ts), and [src/socket.ts](../src/socket.ts).
 
+## Initial hardening in this working tree
+
+- The server enforces the documented 2–6 player range, validates names and guesses, and rejects joins after a game starts.
+- Invalid turn actions are reported to the requesting player instead of closing the whole room.
+- The production server reads the hosting platform's port and exposes a health endpoint.
+
+Reconnect support, room recovery after process restarts, cross-instance game-state coordination, and durable match history remain future work.
+
 ## Scaling principles
 
 1. Keep a single server instance while it meets the required capacity and availability. Measure before adding infrastructure.
@@ -25,10 +33,10 @@ These improvements strengthen the current model without requiring multiple serve
 
 ### Validate and bound public input
 
-- Enforce the documented 2–6 player limit on the server.
-- Validate player names, game IDs, guesses, and card selections at the event boundary.
-- Add reasonable limits for room creation and event frequency to prevent accidental or abusive resource use.
-- Keep game-rule validation in the server; never rely on the browser to enforce turn order or legal moves.
+- [x] Enforce the documented 2–6 player limit on the server.
+- [x] Validate player names, game IDs, guesses, and card selections at the event boundary.
+- [ ] Add reasonable limits for room creation and event frequency to prevent accidental or abusive resource use.
+- [x] Keep game-rule validation in the server; never rely on the browser to enforce turn order or legal moves.
 
 ### Define room and disconnect lifecycle
 
@@ -39,10 +47,14 @@ These improvements strengthen the current model without requiring multiple serve
 
 ### Add operational visibility
 
-- Add lightweight liveness and readiness endpoints for the hosting platform.
+- The `/health` endpoint provides basic liveness. Add readiness checks if the server gains external startup dependencies.
 - Use structured logs with room IDs and event names, avoiding private card details.
 - Track active rooms, active sockets, rejected events, room closures, reconnects, event-loop delay, memory use, and move-to-broadcast latency.
 - Handle shutdown signals by stopping new work and notifying connected players where possible.
+
+### Runtime and deployment maintenance
+
+- Update the pinned Node.js 18.20.2 runtime and CI configuration to a supported LTS release after checking compatibility with the current build toolchain.
 
 ### Protect game behavior with checks
 

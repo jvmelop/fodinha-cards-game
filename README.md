@@ -3,16 +3,14 @@
 This is a simple web-based multiplayer implementation of the Fodinha card trick game.
 
 - Real-time gameplay with interactive animations using Framer Motion.
-- Dynamic deck of cards rendered from the Deck of Cards API.
+- Server-authoritative game state with card artwork bundled locally.
 - User-friendly interface with intuitive game mechanics.
 - Score tracking with in-game card history.
 
-Website: ...
-
 ## Table of Contents
-- [Demo](#demo)
-- [How To Play](#overview)
+- [How To Play](#how-to-play)
 - [Installation](#installation)
+- [Scaling Model](#scaling-model)
 - [Technologies Used](#technologies-used)
 - [Acknowledgements](#acknowledgements)
 - [Areas of Improvement](#areas-for-improvement)
@@ -42,28 +40,33 @@ Good luck!
 
 ### Running Locally
 
-1. Install all necessary dependencies and packages with the following command: `npm install`. 
-2. Update npm globally by running the following command: `npm install -g npm`.
-3. In the `HowToPlay.tsx` and `Card.tsx` files, replace all instances of `.PNG` with `.png` (for some odd reason cloud deployment requires the extension to be in uppercase).
-4. Open the `socket.ts` file and uncomment the code for local deployment. Comment out all other code outside of the local deployment code.
-5. Open the terminal and type the following command to start the server: `npm run start`.
-6. Open your web browser and access the project at `https://localhost:3000` address.
+1. Install dependencies with `npm ci`.
+2. Start the server in one terminal with `npm run dev:server`.
+3. Start the client in a second terminal with `npm run dev:client`.
+4. Open `http://localhost:3000`.
 
-### Running on Cloud (Heroku, Render, Etc.)
+### Production or Cloud Hosting
 
-1. Install all necessary dependencies and packages with the following command: `npm install`. 
-2. Update npm globally by running the following command: `npm install -g npm`.
-3. Open the terminal and type the following command to create a fresh build for deployment:  `npm run build`.
-4. In your cloud platform (Heroku, Render, etc.), replace the default build command with the following:  `npm install; npm run build `.
-5. In your cloud platform, replace the default start command with the following: `npm run start:server`.
-6. Once deployed, open your web browser and access the project at the default domain address given by the cloud platform.
+1. Install dependencies with `npm ci`.
+2. Build the client and server with `npm run build`.
+3. Start the combined app with `npm start`.
+
+For Railway, use `npm run build` as the build command and `npm start` as the start command. The server listens on the platform-provided `PORT`. Keep one server instance while game state is stored in memory.
+
+## Scaling Model
+
+The current server keeps all active rooms and player-to-room mappings in one Node.js process. Each room has its own game manager, but a process restart ends every active game. A database is not required for this temporary room state.
+
+Run one server instance until measurements show it needs more capacity. Multiple instances require a cross-instance Socket.IO adapter and a design for one authoritative game-state owner per room; an adapter alone does not share game state. See the [scaling roadmap](docs/SCALING_ROADMAP.md) for staged recommendations.
 
 ## Technologies Used
 - **Node.js**: An open-source JavaScript runtime environment.
+- **TypeScript**: A typed language for the client and server.
+- **Express**: Serves the production client and HTTP endpoints.
+- **Socket.IO**: Powers real-time multiplayer communication.
 - **React**: A popular JavaScript library for building user interfaces.
 - **React Bootstrap**: A front-end framework that replaces Bootstrap JavaScript
 - **Framer Motion**: A powerful animation library for React.
-- **Deck of Cards API**: An API that provides a deck of cards for use in web applications.
 
 ## Acknowledgements
 - **font-awesome**: An icon library toolkit for CSS
@@ -77,11 +80,11 @@ Good luck!
 - [X] Implement a promise delay function to replace the timeout function in the server.
 - [X] Implement an end animation that moves the card trick towards the winning player.
 - [X] Fix a mismatch between the client's perception and the received game state when clicking a card too fast.
-- [X] Replace the cloud platform Render with Railway.app to prevent spin down during momemnts of inactivity.
+- [ ] Choose and document a public hosting target for the demo.
 - [ ] Make the objects follow the SOLID principles. 
 - [ ] Add sound effects for card draw and card placement.
 - [ ] Handle disconnects and allow the disconnecting player to return to a game after a set period.
-- [ ] Preload the API images for the top cards on the deck for faster load times.
+- [ ] Preload card image assets for faster load times.
 - [ ] Implement a CPU opponent for single-player interaction.
 - [ ] Clean up the code in general, remove deprecated packages, make the code more user-readable.
 - [ ] Implement a useEffect when moving the cards to a new location, rather than calling the function continuously. 
