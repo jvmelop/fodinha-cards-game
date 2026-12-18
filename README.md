@@ -62,10 +62,12 @@ Good luck!
 
 ### Running Locally
 
+Requires Node.js 22.12.0 or newer.
+
 1. Install dependencies with `npm ci`.
 2. Start the server in one terminal with `npm run dev:server`.
 3. Start the client in a second terminal with `npm run dev:client`.
-4. Open `http://localhost:3000`.
+4. Open `http://localhost:5173`.
 
 ### Railway (recommended demo)
 
@@ -75,7 +77,7 @@ Disable Railway GitHub autodeploys in the service settings to avoid builds and d
 
 ### EC2 (optional manual deployment)
 
-The `.github/workflows/deploy-ec2.yml` workflow is retained as a manual deployment option. It does not provision an EC2 instance and does not run on pushes. To use it, provision a host with Node.js, npm, and PM2, configure the required GitHub Actions secrets (`EC2_HOST`, `EC2_USER`, `INSTANCE_SSH_PRIVATE_KEY`, and `EC2_REMOTE_DIR`; `EC2_PORT` is optional and defaults to `22`), then run **Deploy to EC2 (manual)** from the Actions tab.
+The `.github/workflows/deploy-ec2.yml` workflow is retained as a manual deployment option. It does not provision an EC2 instance and does not run on pushes. To use it, provision a host with Node.js 22.12.0 or newer, npm, and PM2, configure the required GitHub Actions secrets (`EC2_HOST`, `EC2_USER`, `INSTANCE_SSH_PRIVATE_KEY`, and `EC2_REMOTE_DIR`; `EC2_PORT` is optional and defaults to `22`), then run **Deploy to EC2 (manual)** from the Actions tab.
 
 The GitHub Actions CI workflow runs only when manually triggered. It runs `npm ci` and `npm run build`; automated tests are not configured yet. The Railway deployment is also manual when GitHub autodeploys are disabled.
 
@@ -91,6 +93,7 @@ Run one server instance until measurements show it needs more capacity. Multiple
 - **Express**: Serves the production client and HTTP endpoints.
 - **Socket.IO**: Powers real-time multiplayer communication.
 - **React**: A popular JavaScript library for building user interfaces.
+- **Vite**: Builds the React client and provides the local development server.
 - **React Bootstrap**: A front-end framework that replaces Bootstrap JavaScript
 - **Framer Motion**: A powerful animation library for React.
 

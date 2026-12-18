@@ -15,7 +15,7 @@ jobs:
       - name: Use Node.js (match package.json engines)
         uses: actions/setup-node@v3
         with:
-          node-version: "18.20.2"
+          node-version: "22"
 
       - name: Install deps (full) and build
         run: |
