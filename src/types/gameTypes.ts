@@ -1,5 +1,9 @@
 import { CardAPI } from "./deckTypes"
 
+export const MIN_GAME_PLAYERS = 2
+export const MAX_GAME_PLAYERS = 6
+export const MAX_PLAYER_NAME_LENGTH = 24
+
 export interface Card extends CardAPI {
   secretID: string
 }

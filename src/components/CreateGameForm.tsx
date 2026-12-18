@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom"
 
 import useToast from "../hooks/useToast"
 import socket from "../socket"
+import { MAX_PLAYER_NAME_LENGTH } from "../types/gameTypes"
 import HowToPlay from "./subcomponent/HowToPlay"
 
 const CreateGameForm = () => {
@@ -81,6 +82,7 @@ const CreateGameForm = () => {
             <Form.Label className="create-game-form-label float-start">Player Name:</Form.Label>
             <Form.Control
               type="text"
+              maxLength={MAX_PLAYER_NAME_LENGTH}
               value={name}
               onChange={(event) => onNameInput(event.target.value.trim())}
               className="create-game-form-input"

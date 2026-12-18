@@ -19,7 +19,7 @@ interface GameContext {
 
 const GameContext = createContext<GameContext>({} as GameContext)
 
-const colors = ["#ff0000", "#0dcaf0", "orange", "magenta"]
+const colors = ["#ff0000", "#0dcaf0", "orange", "magenta", "#7cb342", "#8e24aa"]
 
 export function GameProvider({ children }: React.PropsWithChildren) {
   const [gameState, setGameState] = useState<GameStateForPlayer | null>(null)

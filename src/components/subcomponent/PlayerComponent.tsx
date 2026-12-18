@@ -88,7 +88,7 @@ const PlayerComponent = ({ playerState, currentState, isPlayer, isPlayerTurn, is
         <span></span>
         {turnEnded && <span className={"lost-cards"}>Lost cards: {Math.min(lostCards, 5)}</span>}
         <div className="d-flex mt-auto">
-          {askGuess && <GuessInput handleSubmit={handleGuessSelection} />}
+          {askGuess && <GuessInput max={playerState.cards.length} handleSubmit={handleGuessSelection} />}
           {showReadyButton && (
             <Button onClick={() => socket.emit("playerReady")} disabled={playerState.readyForNewTurn}>
               Ready

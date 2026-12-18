@@ -10,6 +10,10 @@ const DisconnectionHandler = () => {
   const { toast } = useToast()
 
   useEffect(() => {
+    socket.on("actionError", ({ message }) => {
+      toast(message, "error", 4000)
+    })
+
     socket.on("gameClosed", ({ message }) => {
       toast(message, "error", 5000)
 
@@ -19,6 +23,7 @@ const DisconnectionHandler = () => {
     })
 
     return () => {
+      socket.off("actionError")
       socket.off("gameClosed")
     }
   })

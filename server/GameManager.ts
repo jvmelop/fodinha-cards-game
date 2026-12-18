@@ -1,6 +1,17 @@
 import { CardAPI } from "../src/types/deckTypes"
-import { GameStateEnum, GameStateForPlayer, PlayedCard, Player, PlayerClientSide, TurnInfo } from "../src/types/gameTypes"
+import {
+  GameStateEnum,
+  GameStateForPlayer,
+  MAX_GAME_PLAYERS,
+  MAX_PLAYER_NAME_LENGTH,
+  MIN_GAME_PLAYERS,
+  PlayedCard,
+  Player,
+  PlayerClientSide,
+  TurnInfo,
+} from "../src/types/gameTypes"
 import CardDeck, { cardValues } from "./deck"
+import GameActionError from "./GameActionError"
 
 export default class GameManager {
   private deck = new CardDeck()
@@ -35,12 +46,33 @@ export default class GameManager {
   }
 
   public addPlayer(socketID: string, name: string) {
-    const regex = new RegExp(`^${name}(?:_\\d+)?$`)
-    const sameNameCount = this.arrPlayers.filter((p) => regex.test(p.name)).length
+    if (this.hasStarted) throw new GameActionError("This game has already started and no longer accepts players.")
+
+    const normalizedName = typeof name === "string" ? name.trim() : ""
+
+    if (
+      !normalizedName ||
+      normalizedName.length > MAX_PLAYER_NAME_LENGTH ||
+      /[\u0000-\u001f\u007f]/.test(normalizedName)
+    ) {
+      throw new GameActionError(`Enter a name between 1 and ${MAX_PLAYER_NAME_LENGTH} characters.`)
+    }
+
+    if (this.players[socketID]) throw new GameActionError("You are already in this room.")
+    if (this.arrPlayers.length >= MAX_GAME_PLAYERS) {
+      throw new GameActionError(`This room is full. The maximum is ${MAX_GAME_PLAYERS} players.`)
+    }
+
+    let assignedName = normalizedName
+    let suffix = 1
+    while (this.arrPlayers.some((player) => player.name === assignedName)) {
+      assignedName = `${normalizedName}_${suffix}`
+      suffix++
+    }
 
     this.players[socketID] = {
       socketID,
-      name: sameNameCount > 0 ? `${name}_${sameNameCount}` : name,
+      name: assignedName,
       countInitialCards: 5,
       cards: [],
       roundsWon: 0,
@@ -52,14 +84,34 @@ export default class GameManager {
 
   public removePlayer(socketID: string) {
     delete this.players[socketID]
+    this.arrPlayers.forEach((player, index) => {
+      player.order = index + 1
+    })
   }
 
   public canStartGame() {
-    return this.arrPlayers.length >= 2
+    return (
+      this.currentState === GameStateEnum.Creating &&
+      this.arrPlayers.length >= MIN_GAME_PLAYERS &&
+      this.arrPlayers.length <= MAX_GAME_PLAYERS
+    )
   }
 
   public async startGame() {
-    if (this.arrPlayers.length < 2) throw new Error("GameManager - At least two players are required")
+    const isInitialStart = this.currentState === GameStateEnum.Creating
+    const isRematch = this.currentState === GameStateEnum.GameEnded && this.arrPlayers.every((player) => player.readyForNewTurn)
+
+    if (!isInitialStart && !isRematch) {
+      throw new GameActionError("The game cannot be started in its current state.")
+    }
+
+    if (this.arrPlayers.length < MIN_GAME_PLAYERS) {
+      throw new GameActionError(`At least ${MIN_GAME_PLAYERS} players are required to start.`)
+    }
+
+    if (this.arrPlayers.length > MAX_GAME_PLAYERS) {
+      throw new GameActionError(`A game can have at most ${MAX_GAME_PLAYERS} players.`)
+    }
 
     const lastGameWinner = this.gameWinnerID
 
@@ -188,13 +240,17 @@ export default class GameManager {
   }
 
   public setPlayerGuess(socketID: string, guessValue: number) {
-    if (this.currentState !== GameStateEnum.Guesses) throw new Error(`setPlayerGuess - Invalid game state (${this.currentState})`)
+    if (this.currentState !== GameStateEnum.Guesses) throw new GameActionError("Guesses are not open right now.")
 
     const player = this.players[socketID]
-    if (!player) throw new Error(`setPlayerGuess - Player ${this.waitedPlayerID} not found`)
+    if (!player) throw new GameActionError("You are not in this game.")
 
     if (player.socketID !== this.waitedPlayerID)
-      throw new Error(`setPlayerGuess - Player ${player.socketID} is not the active player, it's ${this.waitedPlayerID}`)
+      throw new GameActionError("It is not your turn to guess.")
+
+    if (!Number.isSafeInteger(guessValue) || guessValue < 0 || guessValue > player.cards.length) {
+      throw new GameActionError(`Your guess must be a whole number from 0 to ${player.cards.length}.`)
+    }
 
     player.initialGuess = guessValue
 
@@ -249,13 +305,13 @@ export default class GameManager {
 
   public async setPlayerMove(socketID: string, secretID: string) {
     if (this.currentState !== GameStateEnum.PlayingCards)
-      throw new Error(`setPlayerMove - Invalid game state (${this.currentState})`)
+      throw new GameActionError("Cards cannot be played right now.")
 
     const player = this.players[socketID]
-    if (!player) throw new Error(`setPlayerMove - Player ${this.waitedPlayerID} not found`)
+    if (!player) throw new GameActionError("You are not in this game.")
 
     if (player.socketID !== this.waitedPlayerID)
-      throw new Error(`setPlayerMove - Player ${player.socketID} is not the active player, it's ${this.waitedPlayerID}`)
+      throw new GameActionError("It is not your turn to play a card.")
 
     this.playCard(player, secretID)
 
@@ -291,7 +347,7 @@ export default class GameManager {
 
   private playCard(player: Player, secretID: string) {
     const card = player.cards.find((c) => c.secretID === secretID)
-    if (!card) throw new Error(`setPlayerMove - Player ${this.waitedPlayerID} does not have card with secretID ${secretID}`)
+    if (!card) throw new GameActionError("That card is not in your hand.")
 
     player.cards = player.cards.filter((c) => c.secretID !== secretID)
 
@@ -354,9 +410,9 @@ export default class GameManager {
 
   public async setPlayerReady(socketID: string) {
     if (this.currentState !== GameStateEnum.TurnEnded && this.currentState !== GameStateEnum.GameEnded)
-      throw new Error(`setPlayerReady - Invalid game state ${GameStateEnum.TurnEnded}`)
+      throw new GameActionError("Players cannot ready up right now.")
 
-    if (!this.players[socketID]) throw new Error(`setPlayerReady - Player ${socketID} not found`)
+    if (!this.players[socketID]) throw new GameActionError("You are not in this game.")
 
     this.players[socketID]!.readyForNewTurn = true
 

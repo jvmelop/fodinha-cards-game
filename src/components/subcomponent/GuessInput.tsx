@@ -3,16 +3,17 @@ import React, { useEffect, useState } from "react"
 import { Button } from "react-bootstrap"
 
 interface Props {
+  max: number
   handleSubmit: (guess: number) => void
 }
 
-const GuessInput = ({ handleSubmit }: Props) => {
+const GuessInput = ({ max, handleSubmit }: Props) => {
   const [guess, setGuess] = useState(0)
 
   useEffect(() => {
     if (guess < 0) setGuess(0)
-    if (guess > 10) setGuess(10)
-  }, [guess])
+    if (guess > max) setGuess(max)
+  }, [guess, max])
 
   return (
     <div className="guess-input-container">
@@ -21,9 +22,12 @@ const GuessInput = ({ handleSubmit }: Props) => {
         className="w-100 h-100"
         type="number"
         min={0}
-        max={10}
+        max={max}
         value={guess}
-        onChange={(e) => setGuess(parseInt(e.target.value))}
+        onChange={(e) => {
+          const nextGuess = Number.parseInt(e.target.value, 10)
+          setGuess(Number.isSafeInteger(nextGuess) ? nextGuess : 0)
+        }}
       />
       <Button size="sm" type="submit" onClick={() => handleSubmit(guess)}>
         Enviar
