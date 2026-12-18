@@ -45,13 +45,17 @@ Good luck!
 3. Start the client in a second terminal with `npm run dev:client`.
 4. Open `http://localhost:3000`.
 
-### Production or Cloud Hosting
+### Railway (recommended demo)
 
-1. Install dependencies with `npm ci`.
-2. Build the client and server with `npm run build`.
-3. Start the combined app with `npm start`.
+Connect this GitHub repository to a Railway service and select the branch to deploy. Use `npm run build` as the build command and `npm start` as the start command. The server listens on the platform-provided `PORT` and exposes `/health`.
 
-For Railway, use `npm run build` as the build command and `npm start` as the start command. The server listens on the platform-provided `PORT`. Keep one server instance while game state is stored in memory.
+Disable Railway GitHub autodeploys in the service settings to avoid builds and deployments on pushes. To publish on demand, run **CI (manual)** from GitHub Actions; after the build succeeds, select **Deploy Latest Commit** in Railway. Keep one server instance while game state is stored in memory.
+
+### EC2 (optional manual deployment)
+
+The `.github/workflows/deploy-ec2.yml` workflow is retained as a manual deployment option. It does not provision an EC2 instance and does not run on pushes. To use it, provision a host with Node.js, npm, and PM2, configure the required GitHub Actions secrets (`EC2_HOST`, `EC2_USER`, `INSTANCE_SSH_PRIVATE_KEY`, and `EC2_REMOTE_DIR`; `EC2_PORT` is optional and defaults to `22`), then run **Deploy to EC2 (manual)** from the Actions tab.
+
+The GitHub Actions CI workflow runs only when manually triggered. It runs `npm ci` and `npm run build`; automated tests are not configured yet. The Railway deployment is also manual when GitHub autodeploys are disabled.
 
 ## Scaling Model
 
