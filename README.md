@@ -8,12 +8,19 @@ This is a simple web-based multiplayer implementation of the Fodinha card trick 
 - Score tracking with in-game card history.
 
 ## Table of Contents
+- [Live Demo](#live-demo)
 - [How To Play](#how-to-play)
 - [Installation](#installation)
 - [Scaling Model](#scaling-model)
 - [Technologies Used](#technologies-used)
 - [Acknowledgements](#acknowledgements)
 - [Areas of Improvement](#areas-for-improvement)
+
+## Live Demo
+
+[Play Fodinha](https://fodinha-cards-game-production.up.railway.app).
+
+> This demo runs on a free server with limited monthly usage and may be unavailable.
 
 ## How To Play
 
